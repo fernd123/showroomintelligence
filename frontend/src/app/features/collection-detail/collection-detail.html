@@ -1,0 +1,128 @@
+<a class="back" routerLink="/collections"><span class="msr">arrow_back</span>Volver al catálogo</a>
+
+<header class="page-head">
+  <div><h1 class="page-head__title">{{ isNew() ? 'Nueva colección' : data().name }}</h1>
+    <p class="page-head__sub">Ficha de colección · crear, editar y ver</p></div>
+  <button class="page-head__add" [disabled]="!canSave()" (click)="save()"><span class="msr">check</span>{{ saved() ? 'Guardado' : 'Guardar' }}</button>
+</header>
+
+@if (error()) { <div class="alert alert--err"><span class="msr">error</span>{{ error() }}</div> }
+@if (saved()) { <div class="alert alert--ok"><span class="msr">check_circle</span>Colección guardada.</div> }
+
+<div class="cd">
+  <!-- Columna principal -->
+  <div class="cd__main">
+    <div class="card">
+      <div class="cd__gallery">
+        @if (images().length) {
+          <img class="cd__img" [src]="images()[0].url" alt="" />
+          <div class="cd__thumbs">
+            @for (im of images(); track im.url) {
+              <span class="cd__thumb" [style.background-image]="'url(' + im.url + ')'"><button class="cd__rm" (click)="removeAttachment(im.url)"><span class="msr">close</span></button></span>
+            }
+          </div>
+        } @else { <div class="cd__img"></div> }
+        <div class="cd__addimg">
+          <label class="form__btn form__btn--ghost"><span class="msr">upload</span>Subir imagen<input type="file" accept="image/*" hidden (change)="onImageFile($event)" /></label>
+          <input class="form__input" placeholder="…o URL de imagen" [ngModel]="imgUrl()" (ngModelChange)="imgUrl.set($event)" />
+          <button class="form__btn form__btn--ghost" (click)="addImage()"><span class="msr">add</span>Añadir URL</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2 class="card__title">Datos</h2>
+      <div class="form">
+        <div class="form__field"><label class="form__label">Nombre <span class="req">*</span></label>
+          <input class="form__input" [ngModel]="data().name" (ngModelChange)="patch('name', $event)" /></div>
+        <div class="form__row">
+          <div class="form__field"><label class="form__label">Marca</label>
+            <input class="form__input" [ngModel]="data().brand" (ngModelChange)="patch('brand', $event)" /></div>
+          <div class="form__field"><label class="form__label">URL externa</label>
+            <input class="form__input" [ngModel]="data().externalUrl" (ngModelChange)="patch('externalUrl', $event)" /></div>
+        </div>
+        <div class="form__field"><label class="form__label">Referencia <span class="req">*</span></label>
+          <input class="form__input" placeholder="REF-0001" [ngModel]="data().reference" (ngModelChange)="patch('reference', $event)" /></div>
+        <div class="form__field"><label class="form__label">Descripción</label>
+          <textarea class="form__textarea" [ngModel]="data().description" (ngModelChange)="patch('description', $event)"></textarea></div>
+        <div class="form__row">
+          <div class="form__field"><label class="form__label">Acabados</label>
+            <app-tag-select type="FINISH" [selected]="data().finishes ?? []" (selectedChange)="patch('finishes', $event)"></app-tag-select></div>
+          <div class="form__field"><label class="form__label">Formatos</label>
+            <app-tag-select type="FORMAT" [selected]="data().formats ?? []" (selectedChange)="patch('formats', $event)"></app-tag-select></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ficheros adjuntos -->
+    <section class="card">
+      <h2 class="card__title">Ficheros adjuntos</h2>
+      <div class="files">
+        @for (f of files(); track f.url) {
+          <a class="file" [href]="f.url" target="_blank"><span class="msr">description</span><span class="file__n">{{ f.label }}</span><button class="cd__rm" (click)="$event.preventDefault(); removeAttachment(f.url)"><span class="msr">close</span></button></a>
+        }
+        <div class="cd__addimg">
+          <label class="form__btn form__btn--ghost"><span class="msr">upload_file</span>Subir fichero<input type="file" hidden (change)="onAttachFile($event)" /></label>
+          <input class="form__input" placeholder="Nombre" [ngModel]="fileLabel()" (ngModelChange)="fileLabel.set($event)" />
+          <input class="form__input" placeholder="…o URL del fichero" [ngModel]="fileUrl()" (ngModelChange)="fileUrl.set($event)" />
+          <button class="form__btn form__btn--ghost" (click)="addFile()"><span class="msr">add</span>Añadir URL</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Colecciones relacionadas / sugeridas por IA -->
+    <section class="card">
+      <h2 class="card__title">Sugeridas por IA</h2>
+      <div class="rel">
+        @for (r of related(); track r.id) {
+          <a class="rel__card" [routerLink]="['/collections', r.id]"><div class="rel__thumb"></div><span class="rel__name">{{ r.name }}</span><span class="rel__brand">{{ r.brand }}</span></a>
+        } @empty { <p class="card__empty">Sin sugerencias.</p> }
+      </div>
+    </section>
+  </div>
+
+  <!-- Columna derecha (D1) -->
+  <aside class="cd__side">
+    <div class="card">
+      <h2 class="card__title">Estado</h2>
+      <div class="seg2">
+        <button [class.seg2--on]="data().active" (click)="patch('active', true)">Publicada</button>
+        <button [class.seg2--on]="!data().active" (click)="patch('active', false)">Borrador</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card__title">Disponibilidad</h2>
+      <label class="chk"><input type="checkbox" [ngModel]="data().availableInAll" (ngModelChange)="patch('availableInAll', $event)" /> Todas las sedes</label>
+      @if (!data().availableInAll) {
+        <div class="chk-list">
+          @for (s of allShowrooms(); track s.id) {
+            <label class="chk"><input type="checkbox" [checked]="isOn(s.id)" (change)="toggleShowroom(s.id)" /> {{ s.name }}</label>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="card">
+      <h2 class="card__title">Vínculos de IA</h2>
+      <p class="card__empty">Los pesos de estilo de esta colección alimentan el vector de personalidad y las recomendaciones de la app.</p>
+    </div>
+
+    @if (!isNew()) {
+      <div class="card">
+        <h2 class="card__title">Código QR</h2>
+        @if (qrPng()) {
+          <img class="cd__qr" [src]="'data:image/png;base64,' + qrPng()" alt="QR" />
+          <button class="form__btn form__btn--primary cd__qrbtn" (click)="printQr()"><span class="msr">print</span>Imprimir QR</button>
+        } @else {
+          <button class="form__btn form__btn--ghost cd__qrbtn" (click)="loadQr()"><span class="msr">qr_code_2</span>Generar QR</button>
+        }
+      </div>
+    }
+  </aside>
+</div>
+
+<div class="foot">
+  <button class="form__btn form__btn--ghost" [disabled]="!canSave()" (click)="save(true)">Guardar y volver</button>
+  <button class="form__btn form__btn--primary" [disabled]="!canSave()" (click)="save()"><span class="msr">check</span>Guardar</button>
+</div>

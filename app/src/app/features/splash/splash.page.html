@@ -1,0 +1,14 @@
+<ion-content [fullscreen]="true" class="splash">
+  <div class="splash__inner">
+    @if (logo()) {
+      <img class="splash__logo" [src]="logo()" alt="logo" />
+    } @else {
+      <div class="splash__mark"><span class="msr">storefront</span></div>
+    }
+    <div class="splash__name display">{{ appName() }}</div>
+    @if (showroomName()) {
+      <div class="splash__welcome mono">Bienvenido a {{ showroomName() }}</div>
+    }
+    <div class="splash__dots"><span></span><span></span><span></span></div>
+  </div>
+</ion-content>

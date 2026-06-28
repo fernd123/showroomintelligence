@@ -1,0 +1,58 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Visitas <span class="page-head__tag">CRM</span></h1>
+    <p class="page-head__sub">@if (crmActive()) { Módulo CRM activo · concertar visitas y gastos } @else { Datos básicos de la visita }</p>
+  </div>
+  <a class="page-head__add" routerLink="/visits/new"><span class="msr">add</span>{{ crmActive() ? 'Nueva visita concertada' : 'Nueva visita' }}</a>
+</header>
+
+@if (crmActive() && expAnalytics(); as a) {
+  <div class="kpis">
+    <div class="kpis__c"><span class="kpis__l">Gasto total</span><span class="kpis__v">{{ a.totalSpend }} €</span></div>
+    <div class="kpis__c"><span class="kpis__l">Gasto / visita</span><span class="kpis__v">{{ a.avgSpendPerVisit }} €</span></div>
+    <div class="kpis__c"><span class="kpis__l">Coste / lead caliente</span><span class="kpis__v">{{ a.costPerHotLead }} €</span></div>
+    <div class="kpis__c"><span class="kpis__l">Visitas con gasto</span><span class="kpis__v">{{ a.visitsWithExpenses }}</span></div>
+  </div>
+  @if (categoryBreakdown().length) {
+    <div class="catbk">
+      <div class="catbk__title">Gasto por categoría</div>
+      @for (c of categoryBreakdown(); track c.key) {
+        <div class="catbk__row">
+          <span class="catbk__k">{{ c.label }}</span>
+          <span class="catbk__bar"><span class="catbk__fill" [style.width.%]="c.pct"></span></span>
+          <span class="catbk__v">{{ c.amount }} €</span>
+        </div>
+      }
+    </div>
+  }
+}
+
+<div class="filters">
+  <div class="filters__search"><span class="msr">search</span>
+    <input placeholder="Buscar por visitante o empresa…" [ngModel]="search()" (ngModelChange)="search.set($event)" /></div>
+  <select [ngModel]="kindFilter()" (ngModelChange)="kindFilter.set($event)">
+    <option value="">Todo acceso</option><option value="Concertada">Concertada</option><option value="Libre">Libre</option>
+  </select>
+  <select [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+    <option value="">Todo estado</option><option value="ACTIVE">Activa</option><option value="FINISHED">Finalizada</option>
+  </select>
+</div>
+
+<div class="vl__list">
+  <div class="vh" [class.vh--crm]="crmActive()">
+    <span>Visitante</span><span>Empresa</span><span>Perfil</span><span>Fecha/hora</span><span>Acceso</span><span>Estado</span>
+    @if (crmActive()) { <span>Coste</span> }<span></span>
+  </div>
+  @for (v of filtered(); track v.id) {
+    <a class="vrow" [class.vrow--crm]="crmActive()" [routerLink]="['/visits', v.id]">
+      <span class="vrow__name">{{ v.visitorName || 'Visitante' }}</span>
+      <span class="vrow__dim">{{ v.companyName || 'Particular' }}</span>
+      <span class="vrow__dim">{{ v.visitorType || '—' }}</span>
+      <span class="vrow__dim">{{ when(v) }}</span>
+      <span><span class="kind" [class.kind--concert]="kind(v) === 'Concertada'">{{ kind(v) }}</span></span>
+      <span><span class="badge" [class.badge--active]="v.status === 'ACTIVE'">{{ v.status === 'ACTIVE' ? 'Activa' : 'Finalizada' }}</span></span>
+      @if (crmActive()) { <span class="vrow__cost">{{ total(v) }} €</span> }
+      <span class="msr vrow__chevron">chevron_right</span>
+    </a>
+  } @empty { <div class="vl__empty">No hay visitas que coincidan.</div> }
+</div>

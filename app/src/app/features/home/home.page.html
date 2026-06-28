@@ -1,0 +1,62 @@
+<ion-content [fullscreen]="true" class="home">
+    <div class="home__pad">
+    <header class="home__head">
+      <div>
+        <div class="home__hello mono">Tu visita</div>
+        <h1 class="display home__title">Explora</h1>
+      </div>
+      @if (level(); as l) { <span class="home__level mono">{{ l.level }} · {{ l.xp }} XP</span> }
+    </header>
+
+    @if (recommended(); as r) {
+      <button class="reco" (click)="open(r.collectionId)">
+        <ion-icon name="sparkles-outline" class="reco__ic"></ion-icon>
+        <div class="reco__body">
+          <div class="reco__k mono">Para ti · {{ r.matchPct }}% afín</div>
+          <div class="reco__name">{{ r.name }}</div>
+        </div>
+        <ion-icon name="chevron-forward"></ion-icon>
+      </button>
+    }
+
+    <ion-button expand="block" class="home__finish" (click)="finishVisit()">
+      <ion-icon slot="start" name="sparkles-outline"></ion-icon>Finalizar visita y ver mi memoria
+    </ion-button>
+
+    <div class="home__label mono">Colecciones</div>
+
+    @if (loading()) {
+      <div class="home__center"><ion-spinner name="crescent"></ion-spinner></div>
+    } @else {
+      <div class="grid">
+        @for (c of collections(); track c.id) {
+          <button class="cc" (click)="open(c.id)">
+            <div class="cc__img" [style.background-image]="thumb(c) ? 'url(' + thumb(c) + ')' : null">
+              @if (!thumb(c)) { <span class="cc__ph"></span> }
+            </div>
+            <div class="cc__name">{{ c.name }}</div>
+            @if (c.brand) { <div class="cc__brand">{{ c.brand }}</div> }
+          </button>
+  } @empty { <p class="home__empty">No hay colecciones en esta sede.</p> }
+      </div>
+    }
+    </div>
+  </ion-content>
+
+  <button class="scan-fab" (click)="openScan()"><span class="msr">qr_code_scanner</span></button>
+  <app-tab-bar active="home"></app-tab-bar>
+  @if (scanOpen()) { <app-scan-sheet (closed)="closeScan()"></app-scan-sheet> }
+
+  @if (finishOpen()) {
+    <div class="fin-backdrop" (click)="cancelFinish()"></div>
+    <div class="fin">
+      <div class="fin__ic msr">flag</div>
+      <h2 class="display fin__title">¿Finalizar tu visita?</h2>
+      <p class="fin__msg">{{ finishMsg() }}</p>
+      <div class="fin__actions">
+        <button class="fin__ghost" (click)="cancelFinish()">Seguir explorando</button>
+        <button class="fin__cta" (click)="confirmFinish()">Finalizar</button>
+      </div>
+    </div>
+  }
+

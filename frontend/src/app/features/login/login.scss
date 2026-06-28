@@ -1,0 +1,129 @@
+.login {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+
+  &__form-side {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    overflow: hidden;
+  }
+
+  &__glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60% 50% at 50% 40%, rgba(59, 108, 255, 0.12), transparent 70%);
+    pointer-events: none;
+  }
+
+  &__form-wrap { width: 360px; position: relative; }
+
+  &__brand { display: flex; align-items: center; gap: 11px; margin-bottom: 30px; }
+
+  &__mark {
+    width: 34px; height: 34px; border-radius: 9px; position: relative; flex-shrink: 0;
+    background: linear-gradient(150deg, #212128, #141417);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    &::after {
+      content: ''; position: absolute; top: 50%; left: 50%;
+      width: 11.5px; height: 11.5px; border-radius: 50%; background: var(--ac);
+      box-shadow: 0 0 10px rgba(59, 108, 255, 0.8); transform: translate(-50%, -50%);
+    }
+    &--lg {
+      width: 60px; height: 60px; border-radius: 15.6px;
+      &::after { width: 20.4px; height: 20.4px; box-shadow: 0 0 18px rgba(59, 108, 255, 0.8); }
+    }
+  }
+
+  &__brand-name { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 16px; }
+  &__brand-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-mute); letter-spacing: 0.1em; }
+
+  &__title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -0.01em; margin: 0 0 6px; }
+  &__subtitle { font-size: 13px; color: var(--text-dim); margin: 0 0 24px; }
+
+  &__form { display: flex; flex-direction: column; gap: 13px; }
+  &__field { display: flex; flex-direction: column; gap: 7px; }
+
+  &__label {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--text-mute);
+  }
+
+  &__input {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+    padding: 12px 14px; font-size: 13.5px; color: var(--text); outline: none;
+    transition: border-color 0.15s;
+    &:focus, &:focus-within { border-color: var(--ac); }
+    &--with-icon { display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 0; }
+  }
+
+  &__input-bare {
+    flex: 1; background: transparent; border: none; outline: none;
+    padding: 12px 14px; font-size: 13.5px; color: var(--text); font-family: inherit;
+  }
+
+  &__eye { font-size: 18px; color: var(--text-mute); cursor: pointer; }
+
+  &__row { display: flex; align-items: center; justify-content: space-between; margin: 2px 0; }
+  &__remember { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); cursor: pointer; }
+  &__check { font-size: 18px; color: var(--ac); }
+  &__check-input { display: none; }
+  &__forgot { font-size: 12px; color: var(--ac); font-weight: 600; cursor: pointer; }
+
+  &__error {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #f87171;
+    background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  &__error-icon { font-size: 17px; }
+
+  &__submit {
+    background: var(--ac); color: var(--ac-on); border: none; border-radius: 11px;
+    padding: 13px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 8px 22px rgba(59, 108, 255, 0.32);
+    .msr { font-size: 19px; }
+    &:disabled { opacity: 0.6; }
+  }
+
+  &__divider {
+    display: flex; align-items: center; gap: 10px; margin: 6px 0;
+    span { flex: 1; height: 1px; background: rgba(255, 255, 255, 0.08); }
+    em { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-mute); font-style: normal; }
+  }
+
+  &__sso {
+    background: var(--surface); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 11px; padding: 12px; font-weight: 600; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+  }
+  &__sso-icon { font-size: 17px; color: var(--ac); }
+
+  /* Panel derecho */
+  &__brand-side {
+    width: 420px; flex-shrink: 0; position: relative; overflow: hidden;
+    background: linear-gradient(160deg, #16213f, #0d1530);
+    border-left: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; padding: 40px;
+  }
+
+  &__brand-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  &__brand-center { position: relative; text-align: center; }
+  &__tagline { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; margin-top: 24px; line-height: 1.2; }
+  &__metric { font-size: 13px; color: var(--text-dim); margin: 14px 30px 0; line-height: 1.6; }
+
+  @media (max-width: 860px) {
+    &__brand-side { display: none; }
+  }
+}

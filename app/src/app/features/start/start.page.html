@@ -1,0 +1,44 @@
+<ion-content [fullscreen]="true" class="start">
+  <div class="start__pad">
+    <button class="start__back" (click)="back()"><ion-icon name="arrow-back"></ion-icon></button>
+
+    <h1 class="display start__title">Cuéntanos de ti</h1>
+    <p class="start__sub">Estás en <strong>{{ showroomName }}</strong>. Personalizamos tu recorrido según tu perfil.</p>
+
+    <label class="start__label">Nombre</label>
+    <ion-input class="start__field" fill="outline" placeholder="Tu nombre" [(ngModel)]="name"></ion-input>
+
+    <label class="start__label">¿Acudes como…?</label>
+    <ion-segment [(ngModel)]="kind" class="start__seg">
+      <ion-segment-button value="PARTICULAR"><ion-label>Particular</ion-label></ion-segment-button>
+      <ion-segment-button value="EMPRESA"><ion-label>Empresa</ion-label></ion-segment-button>
+    </ion-segment>
+
+    @if (kind === 'EMPRESA') {
+      <label class="start__label">Nombre de empresa</label>
+      <ion-input class="start__field" fill="outline" placeholder="Empresa" [(ngModel)]="company"></ion-input>
+    }
+
+    <label class="start__label">Tu perfil</label>
+    <div class="start__types">
+      @for (t of types(); track t.id) {
+        <button class="ptype" [class.ptype--on]="typeId === t.id" (click)="typeId = t.id">
+          @if (t.icon) { <span class="msr">{{ t.icon }}</span> }
+          <span>{{ t.name }}</span>
+        </button>
+      }
+    </div>
+
+    <label class="start__label">Email <span class="start__opt">· opcional, para guardar tu memoria</span></label>
+    <ion-input class="start__field" fill="outline" type="email" placeholder="tu&#64;email.com"
+               [(ngModel)]="email" (ionBlur)="onEmailBlur()"></ion-input>
+
+    @if (resumed()) { <p class="start__note">{{ resumed() }}</p> }
+    @if (error()) { <p class="start__err">{{ error() }}</p> }
+
+    <ion-button expand="block" class="start__cta" [disabled]="loading()" (click)="start()">
+      @if (loading()) { <ion-spinner name="crescent"></ion-spinner> }
+      @else { <ion-icon slot="start" name="arrow-forward"></ion-icon>{{ resumed() ? 'Retomar mi visita' : 'Comenzar la encuesta' }} }
+    </ion-button>
+  </div>
+</ion-content>

@@ -1,0 +1,104 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Personalización de marca</h1>
+    <p class="page-head__sub">Tu app, con tu identidad. La app del visitante se tiñe con estos valores.</p>
+  </div>
+  <button class="page-head__add" (click)="save()"><span class="msr">check</span>{{ saved() ? 'Guardado' : 'Guardar' }}</button>
+</header>
+
+@if (model(); as m) {
+  <div class="brand-grid">
+    <section class="card">
+      <h2 class="card__title">Identidad</h2>
+      <label class="bfield"><span>Nombre de la app</span>
+        <input [ngModel]="m.appName" (ngModelChange)="patch('appName', $event)" placeholder="Showroom Intelligence" />
+      </label>
+
+      <div class="bfield">
+        <span>Logo / icono</span>
+        <div class="uploader">
+          <div class="uploader__preview uploader__preview--logo">
+            @if (m.logoUrl) { <img [src]="m.logoUrl" alt="logo" /> }
+            @else { <span class="uploader__fallback"><span class="msr">bolt</span>Showroom Intelligence</span> }
+          </div>
+          <div class="uploader__actions">
+            <label class="uploader__btn"><span class="msr">upload</span>Subir logo
+              <input type="file" accept="image/*" hidden (change)="upload($event, 'logoUrl')" />
+            </label>
+            @if (m.logoUrl) { <button class="uploader__clear" (click)="patch('logoUrl', null)">Quitar</button> }
+          </div>
+        </div>
+        <small class="bhint">Si no subes ninguno, se usa el logo de Showroom Intelligence.</small>
+      </div>
+
+      <div class="bfield">
+        <span>Fondo de pantalla</span>
+        <div class="uploader">
+          <div class="uploader__preview uploader__preview--bg" [style.background]="m.backgroundColor || '#0F0F11'">
+            @if (m.backgroundUrl) { <img [src]="m.backgroundUrl" alt="fondo" /> }
+            @else { <span class="uploader__fallback">Sin imagen — color sólido</span> }
+          </div>
+          <div class="uploader__actions">
+            <label class="uploader__btn"><span class="msr">upload</span>Subir imagen
+              <input type="file" accept="image/*" hidden (change)="upload($event, 'backgroundUrl')" />
+            </label>
+            @if (m.backgroundUrl) { <button class="uploader__clear" (click)="patch('backgroundUrl', null)">Quitar</button> }
+          </div>
+        </div>
+      </div>
+
+      <label class="bfield"><span>Idioma por defecto</span>
+        <input [ngModel]="m.locale" (ngModelChange)="patch('locale', $event)" placeholder="es" />
+      </label>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title">Colores</h2>
+
+      <div class="bfield"><span>Color corporativo (acción / acentos)</span>
+        <div class="swatches">
+          @for (c of swatches; track c) {
+            <button class="swatch" [style.background]="c" [class.swatch--on]="m.primaryColor === c" (click)="setColor(c)">
+              @if (m.primaryColor === c) { <span class="msr">check</span> }
+            </button>
+          }
+          <input class="swatch-pick" type="color" [ngModel]="m.primaryColor" (ngModelChange)="patch('primaryColor', $event)" />
+        </div>
+      </div>
+
+      <div class="bfield"><span>Color de fondo</span>
+        <div class="swatches">
+          @for (c of bgSwatches; track c) {
+            <button class="swatch" [style.background]="c" [class.swatch--on]="m.backgroundColor === c" (click)="patch('backgroundColor', c)">
+              @if (m.backgroundColor === c) { <span class="msr">check</span> }
+            </button>
+          }
+          <input class="swatch-pick" type="color" [ngModel]="m.backgroundColor" (ngModelChange)="patch('backgroundColor', $event)" />
+        </div>
+      </div>
+
+      <div class="bfield"><span>Color del texto</span>
+        <div class="swatches">
+          @for (c of textSwatches; track c) {
+            <button class="swatch" [style.background]="c" [class.swatch--on]="m.textColor === c" (click)="patch('textColor', c)">
+              @if (m.textColor === c) { <span class="msr">check</span> }
+            </button>
+          }
+          <input class="swatch-pick" type="color" [ngModel]="m.textColor" (ngModelChange)="patch('textColor', $event)" />
+        </div>
+      </div>
+
+      <div class="brand-preview" [style.--p]="m.primaryColor" [style.background]="m.backgroundColor || '#0F0F11'" [style.color]="m.textColor || '#fff'">
+        <div class="brand-preview__phone" [style.background]="m.backgroundColor || '#0F0F11'">
+          @if (m.backgroundUrl) { <img class="brand-preview__bg" [src]="m.backgroundUrl" alt="" /> }
+          <div class="brand-preview__header" [style.color]="m.textColor || '#fff'">
+            @if (m.logoUrl) { <img [src]="m.logoUrl" alt="" style="height:18px" /> } @else { {{ m.appName || 'Tu app' }} }
+          </div>
+          <button class="brand-preview__btn">Me encanta</button>
+          <div class="brand-preview__chip">Tu siguiente parada</div>
+        </div>
+        <span class="brand-preview__hex">{{ m.primaryColor }}</span>
+      </div>
+    </section>
+  </div>
+}

@@ -1,0 +1,52 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Sedes</h1>
+    <p class="page-head__sub">Showrooms de la empresa · {{ rows().length }}</p>
+  </div>
+  @if (moduleState.multipleSitesActive()) {
+    <button class="page-head__add" (click)="add()"><span class="msr">add_business</span>Añadir sede</button>
+  }
+</header>
+
+<div class="card">
+  @for (s of rows(); track s.id) {
+    <div class="sr">
+      <div class="sr__icon"><span class="msr">store</span></div>
+      <div class="sr__info">
+        <span class="sr__name">{{ s.name }}</span>
+        <span class="sr__addr">{{ s.address }}@if (s.city) { · {{ s.city }} }</span>
+      </div>
+      <span class="pill">{{ s.code }}</span>
+      <span class="pill" [class.pill--ok]="s.active">{{ s.active ? 'Activa' : 'Inactiva' }}</span>
+      <div class="row-actions">
+        <button class="icon-btn" (click)="edit(s)"><span class="msr">edit</span></button>
+        <button class="icon-btn icon-btn--danger" (click)="remove(s)"><span class="msr">delete</span></button>
+      </div>
+    </div>
+  } @empty {
+    <div class="card__empty">No hay sedes todavía.</div>
+  }
+</div>
+
+@if (draft(); as d) {
+  <app-modal [title]="editId() ? 'Editar sede' : 'Nueva sede'" (dismiss)="draft.set(null)">
+    <div class="form">
+      <div class="form__field"><label class="form__label">Nombre</label>
+        <input class="form__input" [ngModel]="d.name" (ngModelChange)="patch('name', $event)" /></div>
+      <div class="form__row">
+        <div class="form__field"><label class="form__label">Código (opcional)</label>
+          <input class="form__input" [ngModel]="d.code" (ngModelChange)="patch('code', $event)" placeholder="Se deriva del nombre" /></div>
+        <div class="form__field"><label class="form__label">Ciudad</label>
+          <input class="form__input" [ngModel]="d.city" (ngModelChange)="patch('city', $event)" /></div>
+      </div>
+      <div class="form__field"><label class="form__label">Dirección</label>
+        <input class="form__input" [ngModel]="d.address" (ngModelChange)="patch('address', $event)" /></div>
+      <div class="form__field"><label class="form__label">Responsable</label>
+        <input class="form__input" [ngModel]="d.responsible" (ngModelChange)="patch('responsible', $event)" /></div>
+      <div class="form__actions">
+        <button class="form__btn form__btn--ghost" (click)="draft.set(null)">Cancelar</button>
+        <button class="form__btn form__btn--primary" (click)="save()"><span class="msr">check</span>Guardar</button>
+      </div>
+    </div>
+  </app-modal>
+}

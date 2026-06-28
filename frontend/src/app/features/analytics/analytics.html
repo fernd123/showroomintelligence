@@ -1,0 +1,56 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Analítica</h1>
+    <p class="page-head__sub">Comportamiento real de las visitas de la sede</p>
+  </div>
+  @if (crmActive()) { <span class="an-tag"><span class="msr">receipt_long</span>CRM premium activo</span> }
+</header>
+
+<div class="an-section-label">Analítica base</div>
+<div class="an-grid">
+  <section class="card">
+    <h2 class="card__title">Embudo de conversión</h2>
+    @for (s of funnel(); track s.stage) {
+      <div class="fn"><div class="fn__head"><span>{{ s.stage }}</span><span class="fn__c">{{ s.count }}</span></div>
+        <div class="fn__bar"><div class="fn__fill" [style.width.%]="s.pct"></div></div></div>
+    } @empty { <p class="card__empty">Sin datos.</p> }
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">Perfiles de audiencia</h2>
+    <div class="aud">
+      <div class="aud__donut" [style.background]="donut()"><div class="aud__hole"></div></div>
+      <div class="aud__legend">
+        @for (a of audience(); track a.visitorType; let i = $index) {
+          <div class="aud__row"><span class="aud__dot" [style.background]="color(i)"></span>
+            <span class="aud__name">{{ a.visitorType }}</span><span class="aud__pct">{{ a.pct }}%</span></div>
+        } @empty { <p class="card__empty">Sin visitas.</p> }
+      </div>
+    </div>
+  </section>
+
+  <section class="card an-grid__top">
+    <h2 class="card__title">Top colecciones · Interest Score</h2>
+    @for (c of top(); track c.collectionId; let i = $index) {
+      <div class="tc"><span class="tc__rank" [class.tc__rank--lead]="i < 2">{{ i + 1 }}</span>
+        <span class="tc__name">{{ c.name }}</span><span class="tc__score">{{ c.interestScore }}</span></div>
+    } @empty { <p class="card__empty">Sin interacciones.</p> }
+  </section>
+</div>
+
+@if (crmActive() && expAnalytics(); as a) {
+  <div class="an-section-label">Analítica de gasto · CRM premium</div>
+  <div class="kpis">
+    <div class="kpis__c"><span class="kpis__l">Gasto total</span><span class="kpis__v">{{ a.totalSpend }} €</span></div>
+    <div class="kpis__c"><span class="kpis__l">Gasto / visita</span><span class="kpis__v">{{ a.avgSpendPerVisit }} €</span></div>
+    <div class="kpis__c"><span class="kpis__l">Coste / lead caliente</span><span class="kpis__v">{{ a.costPerHotLead }} €</span></div>
+    <div class="kpis__c"><span class="kpis__l">Visitas con gasto</span><span class="kpis__v">{{ a.visitsWithExpenses }}</span></div>
+  </div>
+  <section class="card">
+    <h2 class="card__title">Gasto por categoría</h2>
+    @for (c of categoryBreakdown(); track c.key) {
+      <div class="fn"><div class="fn__head"><span>{{ c.label }}</span><span class="fn__c">{{ c.amount }} €</span></div>
+        <div class="fn__bar"><div class="fn__fill" [style.width.%]="c.pct"></div></div></div>
+    } @empty { <p class="card__empty">Sin gastos registrados.</p> }
+  </section>
+}

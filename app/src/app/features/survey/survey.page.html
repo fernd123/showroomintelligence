@@ -1,0 +1,27 @@
+<ion-content [fullscreen]="true" class="sv">
+  <div class="sv__pad">
+    @if (loading()) {
+      <div class="sv__center"><ion-spinner name="crescent"></ion-spinner></div>
+    } @else if (current(); as q) {
+      <div class="sv__bar"><div class="sv__fill" [style.width.%]="progress() * 100"></div></div>
+      <div class="sv__step mono">{{ index() + 1 }} / {{ total() }}</div>
+
+      <h1 class="display sv__q">{{ q.text }}</h1>
+
+      <div class="sv__opts" [class.sv__opts--visual]="q.type === 'VISUAL'">
+        @for (o of q.options; track o.id) {
+          <button class="opt" [class.opt--on]="selectedOption() === o.id" (click)="pick(o.id)">
+            @if (o.imageUrl) { <img class="opt__img" [src]="o.imageUrl" [alt]="o.label" /> }
+            <span class="opt__label">{{ o.label }}</span>
+            @if (selectedOption() === o.id) { <span class="opt__check"><ion-icon name="checkmark"></ion-icon></span> }
+          </button>
+        }
+      </div>
+
+      <ion-button expand="block" class="sv__cta" [disabled]="!selectedOption() || submitting()" (click)="next()">
+        @if (submitting()) { <ion-spinner name="crescent"></ion-spinner> }
+        @else { {{ isLast() ? 'Finalizar encuesta' : 'Siguiente' }}<ion-icon slot="end" name="arrow-forward"></ion-icon> }
+      </ion-button>
+    }
+  </div>
+</ion-content>

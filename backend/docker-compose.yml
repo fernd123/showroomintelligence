@@ -1,0 +1,42 @@
+# Pila local de Showroom Intelligence (single-tenant).
+# Arrancar todo:   docker compose up -d
+# El nombre de proyecto agrupa los contenedores bajo "showroom-intelligence".
+name: showroom-intelligence
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: showroom-postgres
+    environment:
+      POSTGRES_DB: showroom
+      POSTGRES_USER: showroom
+      POSTGRES_PASSWORD: showroom
+    ports:
+      - "5432:5432"
+    volumes:
+      - showroom_pg:/var/lib/postgresql/data
+
+  # LLM local para el informe de IA. API compatible en http://localhost:11434
+  ollama:
+    image: ollama/ollama:latest
+    container_name: showroom-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - showroom_ollama:/root/.ollama
+
+  # Job de un solo uso: descarga el modelo al arrancar y termina.
+  # El backend usa por defecto "llama3.1:8b" (configurable en AI_MODEL).
+  ollama-pull:
+    image: ollama/ollama:latest
+    container_name: showroom-ollama-pull
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "sleep 3 && ollama pull llama3.1:8b"]
+    restart: "no"
+
+volumes:
+  showroom_pg:
+  showroom_ollama:

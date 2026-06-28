@@ -1,0 +1,376 @@
+@if (tmpl(); as t) {
+<div class="rep-layout">
+
+  <!-- ── Left: editor ── -->
+  <div class="rep-editor">
+    <header class="page-head">
+      <div>
+        <h1 class="page-head__title">Plantilla del informe</h1>
+        <p class="page-head__sub">Se aplica a cada informe que se genera, en el backoffice y en la app.</p>
+      </div>
+      <div class="rep-actions">
+        <button class="btn-ghost" (click)="preview()">
+          <span class="msr">visibility</span> Previsualizar
+        </button>
+        <button class="btn-primary" [disabled]="saving()" (click)="save()">
+          <span class="msr">save</span>
+          {{ saved() ? '¡Guardado!' : saving() ? 'Guardando…' : 'Guardar plantilla' }}
+        </button>
+      </div>
+    </header>
+
+    <!-- Brand -->
+    <section class="rep-section">
+      <div class="rep-section__label">MARCA</div>
+      <div class="brand-row">
+        <div class="logo-slot">
+          <span class="msr logo-icon">image</span>
+          <span class="logo-hint mono">Logo</span>
+        </div>
+        <div class="brand-fields">
+          <label class="field">
+            <span class="field__l">URL del logo</span>
+            <input class="field__i" type="url" placeholder="https://…/logo.png"
+                   [value]="t.logoUrl ?? ''"
+                   (input)="patch({logoUrl: $any($event.target).value || null})"/>
+          </label>
+          <label class="field">
+            <span class="field__l">NOMBRE DE EMPRESA</span>
+            <input class="field__i" type="text" placeholder="Marvella"
+                   [value]="t.companyName ?? ''"
+                   (input)="patch({companyName: $any($event.target).value || null})"/>
+          </label>
+        </div>
+      </div>
+
+      <!-- Accent colors -->
+      <div class="accent-row">
+        <span class="accent-label">ACENTO</span>
+        @for (p of presets; track p.hex) {
+          <button class="swatch" [style.background]="p.hex"
+                  [class.swatch--on]="isAccent(p.hex)"
+                  (click)="setAccent(p.hex)" [title]="p.label"></button>
+        }
+        <label class="accent-label" style="margin-left:8px;">
+          <input type="color" [value]="t.accentColor" style="width:28px;height:28px;border:none;cursor:pointer;border-radius:50%;padding:0;"
+                 (input)="setAccent($any($event.target).value)"/>
+        </label>
+        <div class="footer-toggle">
+          <span class="footer-label">Empresa en el pie</span>
+          <button class="toggle" [class.toggle--on]="t.footerBrand" (click)="patch({footerBrand: !t.footerBrand})"></button>
+        </div>
+        <div class="footer-toggle" style="margin-left:12px;">
+          <span class="footer-label">Fecha en el pie</span>
+          <button class="toggle" [class.toggle--on]="t.footerDate" (click)="patch({footerDate: !t.footerDate})"></button>
+        </div>
+      </div>
+
+      <!-- Background color -->
+      <div class="accent-row" style="margin-top:10px;">
+        <span class="accent-label">FONDO</span>
+        @for (b of bgPresets; track b.hex) {
+          <button class="swatch swatch--bg" [style.background]="b.hex"
+                  [class.swatch--on]="isBg(b.hex)"
+                  (click)="setBg(b.hex)" [title]="b.label"></button>
+        }
+        <label class="accent-label" style="margin-left:8px;">
+          <input type="color" [value]="t.bgColor" style="width:28px;height:28px;border:none;cursor:pointer;border-radius:50%;padding:0;"
+                 (input)="setBg($any($event.target).value)"/>
+        </label>
+      </div>
+
+      <!-- Font family -->
+      <div class="font-row">
+        <span class="accent-label">TIPOGRAFÍA</span>
+        <div class="font-picker">
+          @for (f of fontOptions; track f.value) {
+            <button class="font-btn" [class.font-btn--on]="isFont(f.value)"
+                    (click)="setFont(f.value)"
+                    [style.font-family]="f.sample">
+              {{ f.label }}
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Pages -->
+    <section class="rep-section">
+      <div class="rep-section__label">
+        PÁGINAS <span class="rep-section__count">{{ t.pages.length }} incluidas</span>
+      </div>
+
+      @for (p of t.pages; track p.type; let i = $index) {
+        <div class="page-row" [class.page-row--off]="!p.included"
+             [class.page-row--selected]="selectedPage() === p.type">
+          <!-- Reorder -->
+          <div class="page-row__order">
+            <button class="order-btn" (click)="moveUp(i); $event.stopPropagation()" [disabled]="i === 0"><span class="msr">arrow_drop_up</span></button>
+            <button class="order-btn" (click)="moveDown(i); $event.stopPropagation()" [disabled]="i === t.pages.length - 1"><span class="msr">arrow_drop_down</span></button>
+          </div>
+
+          <!-- Icon + label (click → focus preview) -->
+          <div class="page-info" (click)="selectPage(p.type)">
+            <span class="msr page-icon">{{ pageIcons[p.type] }}</span>
+            <span class="page-name">{{ pageLabels[p.type] }}</span>
+          </div>
+
+          @if (p.fixed) {
+            <span class="pill pill--ac" style="margin-left:auto;">Fija</span>
+          } @else {
+            <button class="toggle" style="margin-left:auto;"
+                    [class.toggle--on]="p.included" (click)="togglePage(p); $event.stopPropagation()"></button>
+          }
+
+          <!-- Expand edit -->
+          <button class="expand-btn" (click)="toggleExpand(p.type); $event.stopPropagation()">
+            <span class="msr">{{ expandedPage() === p.type ? 'expand_less' : 'expand_more' }}</span>
+          </button>
+        </div>
+
+        @if (expandedPage() === p.type) {
+          <div class="page-edit">
+            <label class="field">
+              <span class="field__l">Título</span>
+              <input class="field__i" type="text" [value]="p.title ?? ''"
+                     (input)="updatePageField(p.type, 'title', $any($event.target).value)"/>
+            </label>
+            <label class="field">
+              <span class="field__l">Subtítulo</span>
+              <input class="field__i" type="text" [value]="p.subtitle ?? ''"
+                     (input)="updatePageField(p.type, 'subtitle', $any($event.target).value)"/>
+            </label>
+            @if (p.type === 'WORKSPACE' || p.type === 'NEWS' || p.type === 'HEATMAP') {
+              <label class="field">
+                <span class="field__l">Texto personalizado</span>
+                <textarea class="field__ta" rows="3" [value]="p.customText ?? ''"
+                          (input)="updatePageField(p.type, 'customText', $any($event.target).value)"></textarea>
+              </label>
+              <label class="field">
+                <span class="field__l">URL de imagen</span>
+                <input class="field__i" type="url" placeholder="https://…/imagen.jpg"
+                       [value]="p.imageUrl ?? ''"
+                       (input)="updatePageField(p.type, 'imageUrl', $any($event.target).value)"/>
+              </label>
+            }
+          </div>
+        }
+      }
+    </section>
+  </div>
+
+  <!-- ── Right: live preview ── -->
+  <aside class="rep-preview">
+    @if (selectedPage(); as sel) {
+      <!-- Single-page focused preview -->
+      <div class="preview-label">
+        <span class="msr" style="font-size:14px;vertical-align:middle;">{{ pageIcons[sel] }}</span>
+        {{ pageLabels[sel] }}
+        <button class="preview-back" (click)="selectedPage.set(null)">
+          <span class="msr">close</span>
+        </button>
+      </div>
+
+      <div class="page-preview-wrap">
+        <svg class="page-preview-svg" viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg">
+          @switch (sel) {
+            @case ('COVER') {
+              <rect width="210" height="297" [attr.fill]="'#1A1D24'"/>
+              <rect width="210" height="4" [attr.fill]="t.accentColor"/>
+              <!-- Logo placeholder top right -->
+              <rect x="160" y="14" width="36" height="10" rx="2" fill="#374151"/>
+              <!-- Visitor name area centered vertically -->
+              <rect x="20" y="105" width="12" height="4" rx="1" [attr.fill]="t.accentColor" opacity="0.7"/>
+              <rect x="36" y="105" width="60" height="4" rx="1" fill="#6B7280"/>
+              <rect x="20" y="117" width="155" height="18" rx="3" fill="#F5F0EB"/>
+              <rect x="20" y="141" width="110" height="18" rx="3" fill="#F5F0EB" opacity="0.7"/>
+              <rect x="20" y="165" width="80" height="8" rx="2" fill="#9CA3AF"/>
+              <!-- Bottom company -->
+              <rect x="20" y="258" width="50" height="5" rx="1" fill="#4B5563"/>
+              <rect x="20" y="267" width="35" height="4" rx="1" fill="#374151"/>
+            }
+            @case ('HEATMAP') {
+              <rect width="210" height="297" [attr.fill]="t.bgColor"/>
+              <rect width="210" height="4" [attr.fill]="t.accentColor"/>
+              <rect x="20" y="16" width="120" height="10" rx="2" fill="#1A1D24"/>
+              <rect x="20" y="31" width="90" height="6" rx="1" fill="#9CA3AF"/>
+              <!-- Floor plan placeholder -->
+              <rect x="14" y="50" width="182" height="150" rx="4" fill="#E5E7EB"/>
+              <!-- Heatmap blobs -->
+              <ellipse cx="75" cy="120" rx="28" ry="22" fill="#EF4444" opacity="0.35"/>
+              <ellipse cx="140" cy="105" rx="20" ry="18" fill="#F59E0B" opacity="0.3"/>
+              <ellipse cx="110" cy="155" rx="16" ry="14" fill="#3B6CFF" opacity="0.25"/>
+              <!-- path arrow -->
+              <polyline points="50,160 80,140 120,125 155,110" fill="none" stroke="#1A1D24" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
+              <!-- Footer -->
+              <rect x="14" y="280" width="182" height="0.5" fill="#E5E7EB"/>
+              <rect x="14" y="284" width="70" height="4" rx="1" fill="#D1D5DB"/>
+            }
+            @case ('PERSONALITY') {
+              <rect width="210" height="297" [attr.fill]="t.bgColor"/>
+              <rect width="210" height="4" [attr.fill]="t.accentColor"/>
+              <rect x="20" y="16" width="120" height="10" rx="2" fill="#1A1D24"/>
+              <rect x="20" y="31" width="90" height="6" rx="1" fill="#9CA3AF"/>
+              <!-- Spider chart -->
+              <g transform="translate(105, 155)">
+                <!-- Grid circles -->
+                <polygon points="0,-60 52,-30 52,30 0,60 -52,30 -52,-30" fill="none" stroke="#E5E7EB" stroke-width="1"/>
+                <polygon points="0,-40 35,-20 35,20 0,40 -35,20 -35,-20" fill="none" stroke="#E5E7EB" stroke-width="1"/>
+                <polygon points="0,-20 17,-10 17,10 0,20 -17,10 -17,-20" fill="none" stroke="#E5E7EB" stroke-width="0.5"/>
+                <!-- Axes -->
+                <line x1="0" y1="0" x2="0" y2="-60" stroke="#D1D5DB" stroke-width="0.5"/>
+                <line x1="0" y1="0" x2="52" y2="-30" stroke="#D1D5DB" stroke-width="0.5"/>
+                <line x1="0" y1="0" x2="52" y2="30" stroke="#D1D5DB" stroke-width="0.5"/>
+                <line x1="0" y1="0" x2="0" y2="60" stroke="#D1D5DB" stroke-width="0.5"/>
+                <line x1="0" y1="0" x2="-52" y2="30" stroke="#D1D5DB" stroke-width="0.5"/>
+                <line x1="0" y1="0" x2="-52" y2="-30" stroke="#D1D5DB" stroke-width="0.5"/>
+                <!-- Avg polygon (gray) -->
+                <polygon points="0,-38 32,-22 28,18 0,34 -30,22 -40,-18" fill="#9CA3AF" fill-opacity="0.15" stroke="#9CA3AF" stroke-width="1"/>
+                <!-- Visitor polygon (accent) -->
+                <polygon points="0,-55 44,-20 38,28 0,48 -45,25 -35,-32" [attr.fill]="t.accentColor" fill-opacity="0.2" [attr.stroke]="t.accentColor" stroke-width="1.5"/>
+              </g>
+              <!-- Legend -->
+              <circle cx="42" cy="234" r="4" fill="#9CA3AF"/>
+              <rect x="50" y="231" width="40" height="5" rx="1" fill="#D1D5DB"/>
+              <circle cx="42" cy="244" r="4" [attr.fill]="t.accentColor"/>
+              <rect x="50" y="241" width="50" height="5" rx="1" fill="#D1D5DB"/>
+              <!-- Footer -->
+              <rect x="14" y="280" width="182" height="0.5" fill="#E5E7EB"/>
+              <rect x="14" y="284" width="70" height="4" rx="1" fill="#D1D5DB"/>
+            }
+            @case ('FAVORITES') {
+              <rect width="210" height="297" [attr.fill]="t.bgColor"/>
+              <rect width="210" height="4" [attr.fill]="t.accentColor"/>
+              <rect x="20" y="16" width="120" height="10" rx="2" fill="#1A1D24"/>
+              <!-- 2x3 collection cards -->
+              @for (r of [0,1,2]; track r) {
+                @for (c of [0,1]; track c) {
+                  <rect [attr.x]="14 + c * 96" [attr.y]="38 + r * 70" width="88" height="52" rx="3" fill="#E5E7EB"/>
+                  <rect [attr.x]="14 + c * 96" [attr.y]="90 + r * 70" width="88" height="10" rx="2" fill="#fff" stroke="#E5E7EB" stroke-width="0.5"/>
+                  <rect [attr.x]="18 + c * 96" [attr.y]="93 + r * 70" width="50" height="4" rx="1" fill="#D1D5DB"/>
+                }
+              }
+              <!-- Footer -->
+              <rect x="14" y="280" width="182" height="0.5" fill="#E5E7EB"/>
+              <rect x="14" y="284" width="70" height="4" rx="1" fill="#D1D5DB"/>
+            }
+            @case ('COLLECTION_DETAIL') {
+              <rect width="210" height="297" [attr.fill]="t.bgColor"/>
+              <rect width="210" height="4" [attr.fill]="t.accentColor"/>
+              <rect x="20" y="16" width="120" height="10" rx="2" fill="#1A1D24"/>
+              <rect x="20" y="31" width="80" height="6" rx="1" fill="#9CA3AF"/>
+              <!-- Table header -->
+              <rect x="14" y="48" width="182" height="12" rx="2" fill="#F3F4F6"/>
+              <rect x="18" y="52" width="40" height="4" rx="1" fill="#9CA3AF"/>
+              <rect x="100" y="52" width="60" height="4" rx="1" fill="#9CA3AF"/>
+              <!-- Table rows -->
+              @for (row of [0,1,2,3,4,5,6,7,8]; track row) {
+                <rect x="14" [attr.y]="62 + row * 16" width="182" height="14" [attr.fill]="row % 2 === 0 ? '#F9FAFB' : 'white'" rx="0"/>
+                <rect x="18" [attr.y]="66 + row * 16" width="55" height="4" rx="1" fill="#D1D5DB"/>
+                <rect x="100" [attr.y]="66 + row * 16" width="80" height="4" rx="1" fill="#E5E7EB"/>
+              }
+              <!-- Footer -->
+              <rect x="14" y="280" width="182" height="0.5" fill="#E5E7EB"/>
+              <rect x="14" y="284" width="70" height="4" rx="1" fill="#D1D5DB"/>
+            }
+            @case ('WORKSPACE') {
+              <rect width="210" height="297" [attr.fill]="t.bgColor"/>
+              <rect width="210" height="4" [attr.fill]="t.accentColor"/>
+              <rect x="20" y="16" width="120" height="10" rx="2" fill="#1A1D24"/>
+              <rect x="20" y="31" width="80" height="6" rx="1" fill="#9CA3AF"/>
+              <!-- Text block -->
+              <rect x="20" y="48" width="170" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="20" y="57" width="155" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="20" y="66" width="165" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="20" y="75" width="130" height="5" rx="1" fill="#D1D5DB"/>
+              <!-- Image placeholder -->
+              <rect x="14" y="90" width="182" height="90" rx="4" fill="#E5E7EB"/>
+              <rect x="85" y="128" width="40" height="14" rx="2" fill="#D1D5DB" opacity="0.8"/>
+              <!-- More text -->
+              <rect x="20" y="190" width="170" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="20" y="199" width="140" height="5" rx="1" fill="#D1D5DB"/>
+              <!-- Footer -->
+              <rect x="14" y="280" width="182" height="0.5" fill="#E5E7EB"/>
+              <rect x="14" y="284" width="70" height="4" rx="1" fill="#D1D5DB"/>
+            }
+            @case ('NEWS') {
+              <rect width="210" height="297" [attr.fill]="t.bgColor"/>
+              <rect width="210" height="4" [attr.fill]="t.accentColor"/>
+              <rect x="20" y="16" width="120" height="10" rx="2" fill="#1A1D24"/>
+              <rect x="20" y="31" width="80" height="6" rx="1" fill="#9CA3AF"/>
+              <!-- Image placeholder top -->
+              <rect x="14" y="46" width="182" height="90" rx="4" fill="#E5E7EB"/>
+              <!-- Tag -->
+              <rect x="20" y="52" width="40" height="10" rx="5" [attr.fill]="t.accentColor" opacity="0.85"/>
+              <!-- Text -->
+              <rect x="20" y="145" width="170" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="20" y="154" width="155" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="20" y="163" width="140" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="20" y="172" width="160" height="5" rx="1" fill="#D1D5DB"/>
+              <!-- Footer -->
+              <rect x="14" y="280" width="182" height="0.5" fill="#E5E7EB"/>
+              <rect x="14" y="284" width="70" height="4" rx="1" fill="#D1D5DB"/>
+            }
+            @case ('CLOSING') {
+              <rect width="210" height="297" fill="#1A1D24"/>
+              <rect width="210" height="4" [attr.fill]="t.accentColor"/>
+              <!-- Centered content -->
+              <rect x="55" y="110" width="100" height="18" rx="3" fill="#F5F0EB"/>
+              <rect x="40" y="134" width="130" height="18" rx="3" fill="#F5F0EB" opacity="0.7"/>
+              <rect x="75" y="158" width="60" height="8" rx="2" fill="#9CA3AF"/>
+              <!-- Accent line -->
+              <rect x="85" y="174" width="40" height="3" rx="1.5" [attr.fill]="t.accentColor"/>
+              <!-- Bottom logo -->
+              <rect x="80" y="260" width="50" height="8" rx="2" fill="#374151"/>
+            }
+            @default {
+              <rect width="210" height="297" [attr.fill]="t.bgColor"/>
+              <rect width="210" height="4" [attr.fill]="t.accentColor"/>
+            }
+          }
+        </svg>
+      </div>
+
+      @if (selectedPageConfig(); as pc) {
+        <div class="preview-page-meta">
+          <span class="mono" style="font-size:10px;color:var(--text-mute);">{{ pc.title ?? pageLabels[sel] }}</span>
+          @if (!pc.included) {
+            <span class="pill" style="background:#FEF2F2;color:#EF4444;font-size:10px;padding:2px 8px;border-radius:99px;">Excluida</span>
+          }
+        </div>
+      }
+
+    } @else {
+      <!-- Grid of all pages -->
+      <div class="preview-label">
+        <span class="msr" style="font-size:14px;vertical-align:middle;">visibility</span>
+        Vista previa en vivo &nbsp;<span class="mono" style="color:var(--text-mute);font-size:11px;">A4 · PDF</span>
+      </div>
+      <p class="preview-hint">Pulsa una página para verla en detalle</p>
+      <div class="preview-grid">
+        @for (p of t.pages; track p.type; let i = $index) {
+          @if (p.included) {
+            <div class="thumb" (click)="selectPage(p.type)" title="Ver {{ pageLabels[p.type] }}">
+              <div class="thumb-page" [style.--ac]="t.accentColor" [style.--bg]="t.bgColor ?? '#F5EFE6'">
+                <div class="thumb-bar"></div>
+                @if (p.type === 'COVER' || p.type === 'CLOSING') {
+                  <div class="thumb-dark"></div>
+                }
+                <div class="thumb-title"></div>
+                <div class="thumb-line"></div>
+                <div class="thumb-line thumb-line--short"></div>
+              </div>
+              <div class="thumb-label mono">{{ (i+1).toString().padStart(2,'0') }} · {{ pageLabels[p.type] }}</div>
+            </div>
+          }
+        }
+      </div>
+    }
+
+    <div class="preview-sync"><span class="msr" style="font-size:14px;">sync</span> Se sincroniza con la app del visitante</div>
+  </aside>
+
+</div>
+} @else {
+  <div style="padding:40px;color:var(--text-mute);">Cargando plantilla…</div>
+}

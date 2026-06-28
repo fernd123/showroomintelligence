@@ -1,0 +1,91 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Colecciones</h1>
+    <p class="page-head__sub">Catálogo y disponibilidad por sede · {{ filtered().length }}</p>
+  </div>
+  <div class="page-head__tools">
+    <button class="imp imp--ghost" (click)="downloadTemplate()"><span class="msr">download</span>Plantilla</button>
+    <label class="imp"><span class="msr">upload_file</span>Importar Excel/CSV
+      <input type="file" accept=".csv,.xlsx,.xls" (change)="importExcel($event)" hidden /></label>
+    <a class="page-head__add" routerLink="/collections/new"><span class="msr">add</span>Nueva colección</a>
+  </div>
+</header>
+
+<div class="filters">
+  <div class="filters__search">
+    <span class="msr">search</span>
+    <input placeholder="Buscar por nombre o marca…" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+  </div>
+  <select [ngModel]="material()" (ngModelChange)="material.set($event)">
+    <option value="">Todos los materiales</option>
+    @for (m of materials(); track m) { <option [value]="m">{{ m }}</option> }
+  </select>
+</div>
+
+<div class="ctable">
+  <div class="ctable__head">
+    <span>Colección</span><span>Marca</span><span>Material</span><span>Formatos</span><span>Disponibilidad</span><span></span>
+  </div>
+  @for (c of paged(); track c.id) {
+    <a class="ctable__row" [routerLink]="['/collections', c.id]">
+      <span class="ctable__name">
+        <span class="ctable__thumb" [style.background-image]="thumb(c) ? 'url(' + thumb(c) + ')' : null"></span>{{ c.name }}</span>
+      <span class="ctable__dim">{{ c.brand || '—' }}</span>
+      <span class="ctable__chips">@for (f of c.finishes.slice(0,2); track f) { <span class="chip">{{ f }}</span> }</span>
+      <span class="ctable__dim">{{ c.formats.join(' · ') || '—' }}</span>
+      <span><span class="avail-badge"><span class="msr">{{ c.availableInAll ? 'public' : 'store' }}</span>{{ availability(c) }}</span></span>
+      <span class="row-actions">
+        <button class="icon-btn" (click)="edit(c, $event)"><span class="msr">edit</span></button>
+        <button class="icon-btn icon-btn--danger" (click)="remove(c, $event)"><span class="msr">delete</span></button>
+      </span>
+    </a>
+  } @empty {
+    <div class="ctable__empty">No hay colecciones que coincidan.</div>
+  }
+</div>
+
+@if (pageCount() > 1) {
+  <div class="pager">
+    <button class="pager__btn" [disabled]="page() === 0" (click)="prev()"><span class="msr">chevron_left</span></button>
+    <span class="pager__info">Página {{ page() + 1 }} de {{ pageCount() }}</span>
+    <button class="pager__btn" [disabled]="page() === pageCount() - 1" (click)="next()"><span class="msr">chevron_right</span></button>
+  </div>
+}
+
+@if (draft(); as d) {
+  <app-modal [title]="editId() ? 'Editar colección' : 'Nueva colección'" (dismiss)="draft.set(null)">
+    <div class="form">
+      <div class="form__field"><label class="form__label">Nombre</label>
+        <input class="form__input" [ngModel]="d.name" (ngModelChange)="patch('name', $event)" /></div>
+      <div class="form__row">
+        <div class="form__field"><label class="form__label">Marca</label>
+          <input class="form__input" [ngModel]="d.brand" (ngModelChange)="patch('brand', $event)" /></div>
+        <div class="form__field"><label class="form__label">URL externa</label>
+          <input class="form__input" [ngModel]="d.externalUrl" (ngModelChange)="patch('externalUrl', $event)" /></div>
+      </div>
+      <div class="form__field"><label class="form__label">Descripción</label>
+        <textarea class="form__textarea" [ngModel]="d.description" (ngModelChange)="patch('description', $event)"></textarea></div>
+      <div class="form__row">
+        <div class="form__field"><label class="form__label">Acabados</label>
+          <app-tag-select type="FINISH" placeholder="Añade o crea acabados…" [selected]="d.finishes ?? []" (selectedChange)="setFinishes($event)"></app-tag-select></div>
+        <div class="form__field"><label class="form__label">Formatos</label>
+          <app-tag-select type="FORMAT" placeholder="Añade o crea formatos…" [selected]="d.formats ?? []" (selectedChange)="setFormats($event)"></app-tag-select></div>
+      </div>
+      <div class="form__field">
+        <label class="form__label">Disponibilidad</label>
+        <label class="avail-all"><input type="checkbox" [ngModel]="d.availableInAll" (ngModelChange)="patch('availableInAll', $event)" /> Disponible en todas las sedes</label>
+        @if (!d.availableInAll) {
+          <div class="avail-list">
+            @for (s of allShowrooms(); track s.id) {
+              <label class="avail-item"><input type="checkbox" [checked]="isOn(s.id)" (change)="toggleShowroom(s.id)" /> {{ s.name }}</label>
+            }
+          </div>
+        }
+      </div>
+      <div class="form__actions">
+        <button class="form__btn form__btn--ghost" (click)="draft.set(null)">Cancelar</button>
+        <button class="form__btn form__btn--primary" (click)="save()"><span class="msr">check</span>Guardar</button>
+      </div>
+    </div>
+  </app-modal>
+}

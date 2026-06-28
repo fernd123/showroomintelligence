@@ -1,0 +1,54 @@
+<a class="back" routerLink="/leads"><span class="msr">arrow_back</span>Volver a leads</a>
+
+@if (visit(); as v) {
+  <header class="ficha-head">
+    <div class="ficha-head__avatar"></div>
+    <div class="ficha-head__info">
+      <h1 class="ficha-head__name">{{ v.visitorName || 'Visitante' }}</h1>
+      <p class="ficha-head__meta">
+        {{ v.visitorType || 'Sin perfil' }}
+        @if (v.companyName) { · {{ v.companyName }} }
+        · {{ v.status === 'ACTIVE' ? 'Visita activa' : 'Visita finalizada' }}
+      </p>
+    </div>
+    <div class="ficha-head__score">
+      <span class="ficha-head__score-val">{{ v.leadScore }}</span>
+      <span class="ficha-head__score-label">LEAD SCORE</span>
+      @if (v.hotLead) { <span class="ficha-head__hot"><span class="msr">local_fire_department</span>Caliente</span> }
+    </div>
+  </header>
+
+  <div class="ficha-grid">
+    <section class="card">
+      <h2 class="card__title">Vector de personalidad</h2>
+      @for (axis of vector(); track axis.style) {
+        <div class="vector__row">
+          <div class="vector__head"><span>{{ axis.style }}</span><span class="vector__pct">{{ axis.pct }}%</span></div>
+          <div class="vector__bar"><div class="vector__fill" [style.width.%]="axis.pct"></div></div>
+        </div>
+      } @empty {
+        <p class="card__empty">Sin encuesta inicial.</p>
+      }
+    </section>
+
+    <section class="card">
+      <h2 class="card__title">Interacciones</h2>
+      @for (it of v.interactions; track $index) {
+        <div class="signal__row">
+          <span class="msr signal__icon">{{ iconFor(it.type) }}</span>
+          <span class="signal__type">{{ labelFor(it.type) }}</span>
+          <span class="signal__weight">+{{ it.weight }}</span>
+        </div>
+      } @empty {
+        <p class="card__empty">Aún no ha interactuado con ninguna colección.</p>
+      }
+    </section>
+  </div>
+
+  <div class="ficha-actions">
+    <button class="btn btn--primary"><span class="msr">call</span>Contactar</button>
+    <button class="btn btn--ghost"><span class="msr">description</span>Presupuesto</button>
+  </div>
+} @else {
+  <p class="card__empty">Cargando ficha…</p>
+}

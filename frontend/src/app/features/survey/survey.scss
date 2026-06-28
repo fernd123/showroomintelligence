@@ -1,0 +1,31 @@
+.page-head {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px;
+  &__title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -0.02em; margin: 0; }
+  &__sub { font-size: 13px; color: var(--text-dim); margin: 5px 0 0; }
+  &__add { display: inline-flex; align-items: center; gap: 7px; background: var(--ac); color: var(--ac-on); border: none; border-radius: 11px; padding: 10px 16px; font-weight: 700; font-size: 13px; .msr { font-size: 18px; } }
+}
+.qlist { display: flex; flex-direction: column; gap: 12px; &__empty { text-align: center; color: var(--text-mute); padding: 40px; } }
+.q {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px;
+  &__head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  &__num { width: 26px; height: 26px; border-radius: 7px; background: rgba(59,108,255,0.12); color: var(--ac); display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 12px; }
+  &__text { flex: 1; font-size: 15px; font-weight: 600; margin: 0; }
+  &__type { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; color: var(--text-mute); border: 1px solid var(--border-strong); padding: 4px 8px; border-radius: 7px; }
+  &__options { display: flex; flex-direction: column; gap: 8px; }
+  &__opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  &__opt-label { font-size: 13px; font-weight: 500; }
+  &__opt-weights { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ac-2); }
+  &__grip { color: var(--text-mute); cursor: grab; font-size: 20px; }
+  &__opt-img { width: 34px; height: 34px; border-radius: 7px; background-size: cover; background-position: center; flex-shrink: 0; }
+  &--drag { opacity: 0.5; border-color: var(--ac); }
+}
+.opt-edit {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  &__img {
+    width: 52px; height: 52px; flex-shrink: 0; border-radius: 9px; cursor: pointer;
+    background: var(--bg); border: 1px dashed var(--border-strong); background-size: cover; background-position: center;
+    display: flex; align-items: center; justify-content: center;
+    .msr { font-size: 22px; color: var(--text-mute); }
+  }
+  &__fields { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+}

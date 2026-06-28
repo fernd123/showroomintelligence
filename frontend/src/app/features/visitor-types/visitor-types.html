@@ -1,0 +1,47 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Tipos de visitante</h1>
+    <p class="page-head__sub">Perfiles que el visitante elige al registrarse · {{ rows().length }}</p>
+  </div>
+  <button class="page-head__add" (click)="add()"><span class="msr">add</span>Nuevo tipo</button>
+</header>
+
+<div class="list">
+  @for (t of rows(); track t.id) {
+    <article class="vt">
+      <div class="vt__icon"><span class="msr">{{ t.icon || 'person' }}</span></div>
+      <div class="vt__body">
+        <h2 class="vt__name">{{ t.name }}</h2>
+        <p class="vt__desc">{{ t.description }}</p>
+      </div>
+      @if (t.styleBias) { <span class="vt__bias">{{ t.styleBias }}</span> }
+      <div class="row-actions">
+        <button class="icon-btn" (click)="edit(t)"><span class="msr">edit</span></button>
+        <button class="icon-btn icon-btn--danger" (click)="remove(t)"><span class="msr">delete</span></button>
+      </div>
+    </article>
+  } @empty {
+    <div class="list__empty">No hay tipos configurados.</div>
+  }
+</div>
+
+@if (draft(); as d) {
+  <app-modal [title]="editId() ? 'Editar tipo' : 'Nuevo tipo de visitante'" (dismiss)="draft.set(null)">
+    <div class="form">
+      <div class="form__field"><label class="form__label">Nombre</label>
+        <input class="form__input" [ngModel]="d.name" (ngModelChange)="patch('name', $event)" /></div>
+      <div class="form__row">
+        <div class="form__field"><label class="form__label">Icono</label>
+          <app-icon-select [value]="d.icon || ''" (valueChange)="patch('icon', $event)"></app-icon-select></div>
+        <div class="form__field"><label class="form__label">Sesgo de estilo</label>
+          <input class="form__input" [ngModel]="d.styleBias" (ngModelChange)="patch('styleBias', $event)" placeholder="tecnico" /></div>
+      </div>
+      <div class="form__field"><label class="form__label">Descripción</label>
+        <textarea class="form__textarea" [ngModel]="d.description" (ngModelChange)="patch('description', $event)"></textarea></div>
+      <div class="form__actions">
+        <button class="form__btn form__btn--ghost" (click)="draft.set(null)">Cancelar</button>
+        <button class="form__btn form__btn--primary" (click)="save()"><span class="msr">check</span>Guardar</button>
+      </div>
+    </div>
+  </app-modal>
+}

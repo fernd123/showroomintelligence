@@ -1,0 +1,103 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Mapa &amp; recorrido</h1>
+    <p class="page-head__sub">Sube el plano de cada planta, coloca pines y define la ruta sugerida</p>
+  </div>
+  <label class="page-head__add zones__upload">
+    <span class="msr">upload</span>{{ activePlan() ? 'Cambiar plano' : 'Subir plano' }}
+    <input type="file" accept="image/*" hidden (change)="uploadPlan($event)" />
+  </label>
+</header>
+
+@if (map(); as m) {
+  <!-- Plantas -->
+  <div class="floors">
+    @for (f of floors(); track f.level) {
+      <button class="floors__tab" [class.floors__tab--on]="currentFloor() === f.level" (click)="currentFloor.set(f.level)">
+        <span class="msr">{{ f.planUrl ? 'layers' : 'layers_clear' }}</span>{{ f.name }}
+        @if (floors().length > 1) { <span class="floors__del" (click)="removeFloor(f.level, $event)" title="Eliminar planta"><span class="msr">close</span></span> }
+      </button>
+    }
+    <button class="floors__add" (click)="addFloor()"><span class="msr">add</span>Añadir planta</button>
+  </div>
+
+  <div class="zones">
+    <!-- Herramientas -->
+    <aside class="zones__tools">
+      <button class="ztool" [class.ztool--on]="tool() === 'select'" (click)="setTool('select')" title="Seleccionar"><span class="msr">near_me</span></button>
+      <button class="ztool" [class.ztool--on]="tool() === 'ENTRANCE'" (click)="setTool('ENTRANCE')" title="Entrada"><span class="msr">sensor_door</span></button>
+      <button class="ztool" [class.ztool--on]="tool() === 'ZONE'" (click)="setTool('ZONE')" title="Zona"><span class="msr">crop_square</span></button>
+      <button class="ztool" [class.ztool--on]="tool() === 'PIECE'" (click)="setTool('PIECE')" title="Pieza / QR"><span class="msr">qr_code_2</span></button>
+      <span class="ztool__sep"></span>
+      <button class="ztool" [class.ztool--on]="tool() === 'route'" (click)="setTool('route')" title="Trazar ruta"><span class="msr">timeline</span></button>
+    </aside>
+
+    <!-- Lienzo -->
+    <div class="zones__canvas" [class.zones__canvas--placing]="tool() !== 'select'" (click)="onCanvasClick($event)">
+      @if (activePlan()) { <img class="zones__plan" [src]="activePlan()" alt="plano" /> }
+      @else { <div class="zones__noplan"><span class="msr">image</span>Sube el plano de esta planta</div> }
+
+      <!-- Línea de ruta (SVG) -->
+      @if (routePins().length > 1) {
+        <svg class="zones__route" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <polyline [attr.points]="routePoints()" fill="none" stroke="var(--ac)" stroke-width="0.5" stroke-dasharray="2 1.4" />
+        </svg>
+      }
+
+      @for (p of floorPins(); track p.id) {
+        <div [class]="pinClass(p.type)" [style.left.%]="p.x" [style.top.%]="p.y" [title]="p.label || ''"
+             (click)="tool() === 'route' ? toggleRoute(p) : (p.type === 'ZONE' ? selectZone(p) : null); $event.stopPropagation()">
+          @if (routeIndex(p) >= 0) { <span class="pin__route">{{ routeIndex(p) + 1 }}</span> }
+          @if (p.type === 'ENTRANCE') { <span class="msr">sensor_door</span> }
+          @else if (p.type === 'PIECE') { <span class="pin__dot"></span> }
+          @else { {{ p.label }} }
+          <button class="pin__del" (click)="removePin(p, $event)"><span class="msr">close</span></button>
+        </div>
+      }
+    </div>
+
+    <!-- Panel lateral -->
+    <aside class="zones__side">
+      @if (tool() !== 'select' && tool() !== 'route') {
+        <div class="zones__hint">
+          <span class="msr">touch_app</span>Haz clic en el plano para colocar
+          <strong>{{ tool() === 'ENTRANCE' ? 'una entrada' : tool() === 'ZONE' ? 'una zona' : 'una pieza' }}</strong>.
+          <input class="zones__pinname" [ngModel]="newPinLabel()" (ngModelChange)="newPinLabel.set($event)" placeholder="Etiqueta (opcional)" />
+        </div>
+      }
+      @if (tool() === 'route') {
+        <div class="zones__hint"><span class="msr">timeline</span>Haz clic en los pines en orden para trazar la ruta.</div>
+      }
+
+      @if (selectedZone(); as z) {
+        <div class="zones__zonebox">
+          <div class="zones__zonehead">
+            <span class="msr">grid_view</span><strong>{{ z.label || 'Zona' }}</strong>
+            <button class="zones__zoneclose" (click)="closeZone()"><span class="msr">close</span></button>
+          </div>
+          <div class="zones__zoneactions">
+            <button (click)="assignAll()">Asignar todas</button>
+            <button (click)="clearZone()">Vaciar</button>
+          </div>
+          <div class="zones__zonelist">
+            @for (c of allCollections(); track c.id) {
+              <label class="zones__zonerow">
+                <input type="checkbox" [checked]="inZone(c.id)" (change)="toggleZoneCollection(c.id)" />
+                <span>{{ c.name }}</span>
+              </label>
+            } @empty { <p class="zones__side-empty">No hay colecciones.</p> }
+          </div>
+        </div>
+      }
+
+      <h2 class="zones__side-title">Orden del recorrido</h2>
+      @for (p of routePins(); track p.id; let i = $index) {
+        <div class="zones__step"><span class="zones__step-n">{{ i + 1 }}</span>{{ p.label || p.type }}</div>
+      } @empty {
+        <p class="zones__side-empty">Ruta no definida. Usa la herramienta de ruta.</p>
+      }
+    </aside>
+  </div>
+} @else {
+  <p class="zones__loading">Selecciona una sede para editar su mapa.</p>
+}

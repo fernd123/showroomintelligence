@@ -1,0 +1,12 @@
+.splash {
+  --background: var(--brand-bg);
+  &__inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: radial-gradient(90% 50% at 50% 42%, color-mix(in srgb, var(--brand-primary) 16%, transparent), transparent 70%); }
+  &__logo { max-width: 140px; max-height: 90px; object-fit: contain; animation: pop 0.5s ease; }
+  &__mark { width: 92px; height: 92px; border-radius: 24px; background: color-mix(in srgb, var(--brand-primary) 18%, var(--brand-surface)); display: flex; align-items: center; justify-content: center; animation: pop 0.5s ease; .msr { font-size: 46px; color: var(--brand-primary); } }
+  &__name { font-size: 24px; color: var(--brand-text); }
+  &__welcome { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand-primary); margin-top: -10px; animation: fade 0.6s ease 0.4s both; }
+  &__dots { display: flex; gap: 7px; span { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-primary); opacity: 0.4; animation: blink 1.2s infinite; &:nth-child(2) { animation-delay: 0.2s; } &:nth-child(3) { animation-delay: 0.4s; } } }
+}
+@keyframes pop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }

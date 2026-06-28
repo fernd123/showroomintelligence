@@ -1,0 +1,16 @@
+.splash {
+  position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: var(--brand-bg); animation: fade 0.35s ease;
+  &__content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px 28px; }
+  &__kicker { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brand-primary); margin-bottom: 32px; }
+  &__orb { width: 100px; height: 100px; border-radius: 50%; background: var(--brand-primary); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 60px color-mix(in srgb, var(--brand-primary) 60%, transparent), 0 0 120px color-mix(in srgb, var(--brand-primary) 25%, transparent); margin-bottom: 28px; animation: pop 0.5s cubic-bezier(0.2,1.4,0.4,1); }
+  &__orb-ic { font-size: 48px; color: #fff; font-variation-settings: 'FILL' 1; }
+  &__level { font-size: 30px; margin: 0 0 12px; }
+  &__sub { font-size: 14px; color: var(--brand-mute); line-height: 1.55; margin: 0 0 28px; }
+  &__card { display: flex; align-items: center; gap: 14px; background: var(--brand-surface); border: 1px solid color-mix(in srgb, var(--brand-primary) 30%, transparent); border-radius: 14px; padding: 16px 20px; width: 100%; text-align: left; }
+  &__card-ic { font-size: 28px; color: var(--brand-primary); font-variation-settings: 'FILL' 1; flex-shrink: 0; }
+  &__card-name { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 16px; }
+  &__card-hint { font-size: 11px; color: var(--brand-mute); margin-top: 3px; letter-spacing: 0.04em; }
+  &__btn { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 14px; padding: 16px; background: var(--brand-primary); color: var(--brand-on-primary); border: none; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 15px; ion-icon { font-size: 18px; } }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }

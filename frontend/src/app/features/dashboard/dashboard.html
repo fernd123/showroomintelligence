@@ -1,0 +1,56 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Resumen · {{ showroom()?.name ?? '—' }}</h1>
+    <p class="page-head__sub">Hola, {{ user()?.fullName }}</p>
+  </div>
+  <span class="page-head__live"><span class="page-head__dot"></span>En vivo</span>
+</header>
+
+<div class="kpis">
+  @for (k of kpis(); track k.label) {
+    <div class="kpis__card">
+      <div class="kpis__label">{{ k.label }} @if (k.live) { <span class="kpis__dot"></span> }</div>
+      <div class="kpis__value">{{ k.value }}</div>
+    </div>
+  }
+</div>
+
+<div class="grid">
+  <section class="card grid__funnel">
+    <h2 class="card__title">Embudo de conversión</h2>
+    @for (stage of funnel(); track stage.stage) {
+      <div class="funnel__row">
+        <div class="funnel__head"><span>{{ stage.stage }}</span><span class="funnel__count">{{ stage.count }}</span></div>
+        <div class="funnel__bar"><div class="funnel__fill" [style.width.%]="stage.pct"></div></div>
+      </div>
+    } @empty {
+      <p class="card__empty">Sin datos de visitas todavía.</p>
+    }
+  </section>
+
+  <section class="card grid__top">
+    <h2 class="card__title">Top colecciones · Interest Score</h2>
+    @for (c of top(); track c.collectionId; let i = $index) {
+      <div class="top__row">
+        <span class="top__rank" [class.top__rank--lead]="i < 2">{{ i + 1 }}</span>
+        <span class="top__name">{{ c.name }}</span>
+        <span class="top__score">{{ c.interestScore }}</span>
+      </div>
+    } @empty {
+      <p class="card__empty">Aún no hay interacciones.</p>
+    }
+  </section>
+
+  <section class="card grid__activity">
+    <h2 class="card__title">Actividad reciente</h2>
+    @for (a of activity(); track $index) {
+      <div class="activity__row">
+        <span class="msr activity__icon">bolt</span>
+        <span class="activity__text">{{ a.visitorName }} {{ a.action }} <strong>{{ a.detail }}</strong></span>
+        <span class="activity__when">{{ relativeTime(a.when) }}</span>
+      </div>
+    } @empty {
+      <p class="card__empty">Sin actividad reciente.</p>
+    }
+  </section>
+</div>

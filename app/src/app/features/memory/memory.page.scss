@@ -1,0 +1,23 @@
+.mem {
+  --background: var(--brand-bg);
+  &__pad { padding: 56px 20px 150px; }
+  &__brand { display: flex; align-items: center; gap: 7px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand-mute); ion-icon { font-size: 15px; color: var(--brand-primary); } }
+  &__title { font-size: 28px; margin: 6px 0 18px; }
+  &__stats { display: flex; gap: 12px; margin-bottom: 24px; }
+  &__label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand-mute); margin-bottom: 12px; }
+  &__center { display: flex; justify-content: center; padding: 40px 0; }
+  &__empty { color: var(--brand-mute); font-size: 13px; line-height: 1.55; }
+  &__finish { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; margin-top: 22px; border: none; border-radius: 14px; padding: 15px; background: var(--brand-primary); color: var(--brand-on-primary); font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 14.5px; ion-icon { font-size: 19px; } }
+}
+.mstat { flex: 1; background: var(--brand-surface); border: 1px solid rgba(127,127,127,0.16); border-radius: 14px; padding: 15px; text-align: center;
+  &__v { display: block; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px; color: var(--brand-primary); }
+  &__l { font-size: 11px; color: var(--brand-mute); margin-top: 4px; }
+}
+.mi {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 9px;
+  background: var(--brand-surface); border: 1px solid rgba(127,127,127,0.14); border-radius: 13px; padding: 10px 12px; color: var(--brand-text);
+  &__rank { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 14px; color: var(--brand-primary); width: 14px; }
+  &__img { width: 42px; height: 42px; border-radius: 9px; background-size: cover; background-position: center; background-color: #26262e; flex-shrink: 0; }
+  &__name { flex: 1; font-size: 13.5px; font-weight: 600; }
+  &__score { font-size: 13px; font-weight: 700; color: var(--brand-text); }
+}

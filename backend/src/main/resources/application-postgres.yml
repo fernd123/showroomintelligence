@@ -1,0 +1,18 @@
+# Perfil POSTGRES: requiere `docker compose up -d`.
+# Arrancar con:  SPRING_PROFILES_ACTIVE=postgres mvn spring-boot:run
+# El esquema lo gestiona Flyway (migraciones versionadas en db/migration).
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/showroom
+    username: showroom
+    password: showroom
+  jpa:
+    hibernate:
+      ddl-auto: none          # Hibernate no toca el esquema; lo crea Flyway
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true

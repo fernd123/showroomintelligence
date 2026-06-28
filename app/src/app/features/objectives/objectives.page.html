@@ -1,0 +1,42 @@
+<ion-content [fullscreen]="true" class="obj">
+  <div class="obj__pad">
+    <div class="obj__head">
+      <button class="obj__back" (click)="back()"><ion-icon name="arrow-back"></ion-icon></button>
+      <h1 class="display obj__title">Objetivos</h1>
+    </div>
+
+    @if (loading()) {
+      <div class="obj__center"><ion-spinner name="crescent"></ion-spinner></div>
+    } @else if (data(); as d) {
+      <div class="lvl">
+        <div class="lvl__row"><span class="lvl__name">{{ d.level }}</span><span class="lvl__xp mono">{{ d.xp }} XP</span></div>
+        <div class="lvl__bar"><div class="lvl__fill" [style.width.%]="xpPct()"></div></div>
+        @if (d.xpToNextLevel > 0) { <div class="lvl__next mono">{{ d.xpToNextLevel }} XP para el siguiente nivel</div> }
+      </div>
+
+      @if (d.reward) {
+        <div class="reward" [class.reward--done]="d.allComplete">
+          <span class="msr">redeem</span>
+          <div class="reward__body">
+            <div class="reward__k mono">{{ d.allComplete ? '¡Premio desbloqueado!' : 'Premio final' }}</div>
+            <div class="reward__t">{{ d.reward }}</div>
+          </div>
+          @if (d.allComplete) { <span class="reward__check msr">check_circle</span> }
+        </div>
+      }
+
+      <div class="obj__label mono">Misiones del showroom</div>
+      @for (m of d.missions; track m.id) {
+        <div class="ms" [class.ms--done]="m.completed">
+          <span class="ms__ic msr">{{ m.icon || 'flag' }}</span>
+          <div class="ms__body">
+            <div class="ms__title">{{ m.title }}</div>
+            <div class="ms__bar"><div class="ms__fill" [style.width.%]="(m.current / m.target) * 100"></div></div>
+          </div>
+          <span class="ms__count mono">{{ m.completed ? '✓' : m.current + '/' + m.target }}</span>
+        </div>
+      } @empty { <p class="obj__empty">No hay misiones configuradas en esta sede.</p> }
+    }
+  </div>
+</ion-content>
+<app-tab-bar active="objectives"></app-tab-bar>

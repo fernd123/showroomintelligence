@@ -1,0 +1,28 @@
+.confirm-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.confirm {
+  width: 100%; max-width: 380px; text-align: center;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: 16px; padding: 28px 26px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+
+  &__icon {
+    width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--ac) 14%, transparent);
+    .msr { font-size: 28px; color: var(--ac); }
+    &--danger { background: rgba(229, 72, 77, 0.14); .msr { color: #e5484d; } }
+  }
+  &__title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 19px; margin: 0 0 8px; }
+  &__msg { font-size: 14px; color: var(--text-dim); line-height: 1.5; margin: 0 0 22px; }
+  &__actions { display: flex; gap: 10px; }
+  &__btn {
+    flex: 1; border-radius: 11px; padding: 11px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+    &--ghost:hover { background: var(--bg); }
+    &--primary { background: var(--ac); color: var(--ac-on); border-color: transparent; }
+    &--danger { background: #e5484d; color: #fff; border-color: transparent; }
+  }
+}

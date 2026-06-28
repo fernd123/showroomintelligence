@@ -1,0 +1,87 @@
+<div class="shell">
+  <aside class="shell__sidebar">
+    <div class="shell__brand">
+      <span class="shell__mark"></span>
+      <div class="shell__brand-text">
+        <span class="shell__company">Marvella</span>
+        <span class="shell__company-sub">Superficies · Empresa</span>
+      </div>
+    </div>
+
+    <!-- Selector de sede -->
+    <div class="shell__showroom">
+      @if (moduleState.multipleSitesActive()) {
+        <button class="shell__showroom-btn" type="button" (click)="showroomOpen.set(!showroomOpen())">
+          <span class="msr shell__showroom-icon">store</span>
+          <span class="shell__showroom-text">
+            <span class="shell__showroom-label">SHOWROOM</span>
+            <span class="shell__showroom-name">{{ showrooms.selected()?.name ?? 'Selecciona…' }}</span>
+          </span>
+          <span class="msr">expand_more</span>
+        </button>
+        @if (showroomOpen()) {
+          <div class="shell__showroom-menu">
+            @for (s of showrooms.all(); track s.id) {
+              <button class="shell__showroom-item" type="button" (click)="pick(s.id)">
+                <span class="msr">store</span>{{ s.name }}
+                @if (s.id === showrooms.selectedId()) { <span class="msr shell__showroom-check">check</span> }
+              </button>
+            }
+          </div>
+        }
+      } @else {
+        <div class="shell__showroom-btn shell__showroom-btn--static">
+          <span class="msr shell__showroom-icon">store</span>
+          <span class="shell__showroom-text">
+            <span class="shell__showroom-label">SHOWROOM</span>
+            <span class="shell__showroom-name">{{ showrooms.selected()?.name ?? 'Selecciona…' }}</span>
+          </span>
+        </div>
+      }
+    </div>
+
+    <nav class="shell__nav">
+      @for (item of nav(); track item.path) {
+        <a class="shell__link" [routerLink]="item.path" routerLinkActive="shell__link--active">
+          <span class="msr shell__link-icon">{{ item.icon }}</span>{{ item.label }}
+        </a>
+      }
+    </nav>
+
+    @if (platform().length) {
+      <div class="shell__group-label">Plataforma</div>
+      <nav class="shell__nav">
+        @for (item of platform(); track item.path) {
+          <a class="shell__link" [routerLink]="item.path" routerLinkActive="shell__link--active">
+            <span class="msr shell__link-icon">{{ item.icon }}</span>{{ item.label }}
+          </a>
+        }
+      </nav>
+    }
+
+    <!-- Tema claro / oscuro -->
+    <div class="shell__theme">
+      <button class="shell__theme-opt" [class.shell__theme-opt--on]="themeSvc.theme() === 'dark'" (click)="themeSvc.set('dark')" type="button">
+        <span class="msr">dark_mode</span>Oscuro
+      </button>
+      <button class="shell__theme-opt" [class.shell__theme-opt--on]="themeSvc.theme() === 'light'" (click)="themeSvc.set('light')" type="button">
+        <span class="msr">light_mode</span>Claro
+      </button>
+    </div>
+
+    <div class="shell__user">
+      <div class="shell__avatar"></div>
+      <div class="shell__user-text">
+        <span class="shell__user-name">{{ user()?.fullName }}</span>
+        <span class="shell__user-role">{{ user()?.role }}</span>
+      </div>
+      <button class="shell__logout" type="button" (click)="logout()" title="Salir">
+        <span class="msr">logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="shell__content">
+    <router-outlet />
+  </main>
+</div>

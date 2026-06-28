@@ -1,0 +1,50 @@
+<ion-content [fullscreen]="true" class="wel">
+  <div class="wel__glow"></div>
+
+  <div class="wel__top mono">{{ appName() }}</div>
+
+  <div class="wel__center">
+    @if (logo()) {
+      <img class="wel__logo" [src]="logo()" alt="logo" />
+    } @else {
+      <div class="wel__mark"><ion-icon name="storefront-outline"></ion-icon></div>
+    }
+    <h1 class="display wel__title">Bienvenido a<br />{{ showroomName() || 'tu visita inteligente' }}</h1>
+    <p class="wel__sub">Recorre el showroom y deja que tu visita se convierta en una memoria de diseño.</p>
+  </div>
+
+  <div class="wel__actions">
+    <ion-button expand="block" class="wel__cta" (click)="openSheet()">
+      <ion-icon slot="start" name="arrow-forward"></ion-icon>Comenzar mi visita
+    </ion-button>
+    <div class="wel__hint"><ion-icon name="qr-code-outline"></ion-icon>Tu visita se vincula al showroom donde estás</div>
+  </div>
+
+  <!-- Bottom sheet: ¿Cómo quieres continuar? -->
+  @if (sheetOpen()) {
+    <div class="sheet-backdrop" (click)="closeSheet()"></div>
+    <div class="sheet">
+      <div class="sheet__grip"></div>
+      <h2 class="display sheet__title">¿Cómo quieres continuar?</h2>
+      <p class="sheet__sub">Empieza una visita nueva o retoma la que un comercial te ha asignado.</p>
+
+      <button class="sheet-opt" (click)="assigned()">
+        <span class="sheet-opt__ic"><ion-icon name="qr-code-outline"></ion-icon></span>
+        <span class="sheet-opt__body">
+          <span class="sheet-opt__t">Tengo una visita asignada</span>
+          <span class="sheet-opt__d">Te ha registrado un comercial</span>
+        </span>
+        <ion-icon name="arrow-forward"></ion-icon>
+      </button>
+
+      <button class="sheet-opt" (click)="asGuest()">
+        <span class="sheet-opt__ic"><ion-icon name="person-add-outline"></ion-icon></span>
+        <span class="sheet-opt__body">
+          <span class="sheet-opt__t">Empezar visita</span>
+          <span class="sheet-opt__d">Rellena tus datos y comienza</span>
+        </span>
+        <ion-icon name="arrow-forward"></ion-icon>
+      </button>
+    </div>
+  }
+</ion-content>

@@ -1,0 +1,21 @@
+.mission {
+  display: flex; align-items: center; gap: 13px;
+  &__icon { width: 42px; height: 42px; border-radius: 11px; background: rgba(59,108,255,0.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0; .msr { font-size: 21px; color: var(--ac); } }
+  &__body { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  &__title { font-size: 14px; font-weight: 600; margin: 0; }
+  &__goal { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-mute); }
+  &__xp { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: var(--ac); }
+}
+.avail-badge {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--ac-2);
+  background: rgba(59,108,255,0.12); border: 1px solid rgba(59,108,255,0.28); padding: 4px 9px; border-radius: 999px;
+  .msr { font-size: 13px; }
+}
+.avail-all { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-dim); }
+.avail-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; padding-left: 4px; }
+.avail-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.reward-box { background: var(--surface); border: 1px solid color-mix(in srgb, var(--ac) 28%, transparent); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 18px;
+  &__head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; margin-bottom: 12px; .msr { font-size: 19px; color: var(--ac); } }
+  &__row { display: flex; gap: 10px; .form__input { flex: 1; } }
+  &__ok { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #4ade80; margin-top: 10px; .msr { font-size: 15px; } }
+}

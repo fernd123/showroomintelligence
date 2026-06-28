@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: showroom-intelligence-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  jpa:
+    open-in-view: false
+
+# JWT / seguridad. El secreto debe tener >= 32 bytes. Sobrescribir en producción con JWT_SECRET.
+security:
+  jwt:
+    secret: ${JWT_SECRET:change-this-super-secret-key-min-32-bytes-long-0123456789}
+    expiration: PT8H   # ISO-8601 (8 horas)
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+# Informe de IA (LLM local vía Ollama). enabled=false usa narrativa de plantilla.
+app:
+  ai:
+    enabled: ${AI_ENABLED:false}
+    base-url: ${OLLAMA_URL:http://localhost:11434}
+    model: ${AI_MODEL:llama3.1:8b}
+  qr:
+    base-url: ${QR_BASE_URL:https://app.showroomintelligence.com}
+
+server:
+  port: 8080

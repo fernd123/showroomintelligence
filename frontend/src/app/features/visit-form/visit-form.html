@@ -1,0 +1,229 @@
+<a class="back" routerLink="/visits"><span class="msr">arrow_back</span>Volver a Visitas</a>
+
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">{{ currentId() ? 'Editar visita' : 'Nueva visita' }}</h1>
+    <p class="page-head__sub">@if (crmActive()) { Módulo CRM activo · datos completos y gastos } @else { Datos básicos de la visita }</p>
+  </div>
+  <button class="page-head__add" [disabled]="!canSave()" (click)="saveVisit()"><span class="msr">check</span>{{ saved() ? 'Guardado' : 'Guardar visita' }}</button>
+</header>
+
+@if (errorMsg()) { <div class="alert alert--err"><span class="msr">error</span>{{ errorMsg() }}</div> }
+@if (saved()) { <div class="alert alert--ok"><span class="msr">check_circle</span>Visita guardada correctamente.</div> }
+
+@if (currentId() && status()) {
+  <div class="status-bar">
+    <span class="status-bar__state status-bar__state--{{ status() }}">{{ status() === 'ACTIVE' ? 'Visita activa' : status() === 'FINISHED' ? 'Finalizada' : 'Cancelada' }}</span>
+    @if (status() === 'ACTIVE') {
+      <div class="status-bar__actions">
+        <button class="form__btn form__btn--ghost" (click)="finishVisit()"><span class="msr">flag</span>Finalizar visita</button>
+        <button class="form__btn form__btn--danger" (click)="cancelVisit()"><span class="msr">cancel</span>Cancelar</button>
+      </div>
+    }
+
+    @if (cancelOpen()) {
+      <div class="cmodal__backdrop" (click)="cancelOpen.set(false)"></div>
+      <div class="cmodal">
+        <div class="cmodal__icon"><span class="msr">cancel</span></div>
+        <h2 class="cmodal__title">Cancelar visita</h2>
+        <p class="cmodal__sub">Indica el motivo de la cancelación. Esta acción no se puede deshacer.</p>
+        <textarea class="cmodal__ta" [ngModel]="cancelReason()" (ngModelChange)="cancelReason.set($event)" placeholder="Motivo (opcional)" rows="3"></textarea>
+        <div class="cmodal__actions">
+          <button class="form__btn form__btn--ghost" (click)="cancelOpen.set(false)">Volver</button>
+          <button class="form__btn form__btn--danger" (click)="confirmCancel()"><span class="msr">cancel</span>Cancelar visita</button>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+<div class="layout">
+  <div class="layout__main">
+    <section class="card">
+      <h2 class="card__title">Datos del visitante</h2>
+      <div class="form">
+        <div class="form__field"><label class="form__label">Nombre y apellidos <span class="req">*</span></label>
+          <input class="form__input" placeholder="Nombre del visitante" [ngModel]="data().visitorName" (ngModelChange)="patch('visitorName', $event)" /></div>
+        <div class="form__field"><label class="form__label">¿Acude como…?</label>
+          <div class="seg2">
+            <button [class.seg2--on]="!data().isCompany" (click)="patch('isCompany', false)">Particular</button>
+            <button [class.seg2--on]="data().isCompany" (click)="patch('isCompany', true)">Empresa</button>
+          </div></div>
+        @if (data().isCompany) {
+          <div class="form__field"><label class="form__label">Nombre de empresa <span class="req">*</span></label>
+            <input class="form__input" placeholder="Empresa" [ngModel]="data().companyName" (ngModelChange)="patch('companyName', $event)" /></div>
+        }
+        <div class="form__row">
+          <div class="form__field"><label class="form__label">Email</label>
+            <input class="form__input" type="email" placeholder="email@ejemplo.com" [ngModel]="data().visitorEmail" (ngModelChange)="patch('visitorEmail', $event)" /></div>
+          <div class="form__field"><label class="form__label">Teléfono</label>
+            <input class="form__input" placeholder="+34 600 000 000" [ngModel]="data().phone" (ngModelChange)="patch('phone', $event)" /></div>
+        </div>
+        <div class="form__row">
+          <div class="form__field"><label class="form__label">Perfil</label>
+            <select class="form__select" [ngModel]="data().visitorType" (ngModelChange)="patch('visitorType', $event)">
+              <option value="">Selecciona perfil…</option>
+              @for (t of types(); track t.id) { <option [value]="t.name">{{ t.name }}</option> }
+            </select></div>
+          <div class="form__field"><label class="form__label">Nº de personas (grupo)</label>
+            <input class="form__input" type="number" min="1" placeholder="1" [ngModel]="data().groupSize" (ngModelChange)="patch('groupSize', +$event)" /></div>
+        </div>
+        <div class="form__field"><label class="form__label">Comentarios generales</label>
+          <textarea class="form__textarea" placeholder="Notas de la visita…" [ngModel]="data().generalComments" (ngModelChange)="patch('generalComments', $event)"></textarea></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title">Asignación de la visita</h2>
+      <div class="form">
+        <div class="form__row">
+          <div class="form__field"><label class="form__label">Modo</label>
+            <select class="form__select" [ngModel]="data().assignMode" (ngModelChange)="patch('assignMode', $event)">
+              <option value="AUTO">Automática</option><option value="MANUAL">Asignar comercial</option><option value="FREE">Libre</option>
+            </select></div>
+          @if (data().assignMode === 'MANUAL') {
+            <div class="form__field"><label class="form__label">Comercial (equipo) <span class="req">*</span></label>
+              <input class="form__input" list="team" placeholder="Escribe para buscar…" [ngModel]="data().assignedSalesId" (ngModelChange)="patch('assignedSalesId', $event)" />
+              <datalist id="team">@for (m of team(); track m.id) { <option [value]="m.fullName"></option> }</datalist></div>
+          }
+          <div class="form__field"><label class="form__label">Fecha/hora de la visita</label>
+            <input class="form__input" type="datetime-local" [ngModel]="data().scheduledAt" (ngModelChange)="patch('scheduledAt', $event)" /></div>
+        </div>
+      </div>
+    </section>
+
+    @if (crmActive()) {
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Gastos de la visita</h2><span class="card__total">Total <strong>{{ total() }} €</strong></span></div>
+        @if (!currentId()) { <p class="hint">Guarda la visita para registrar gastos.</p> }
+
+        @for (c of categories; track c.key) {
+          <div class="exg">
+            <div class="exg__head"><span class="msr">{{ c.icon }}</span>{{ c.label }}</div>
+            @for (e of byCategory()[c.key]; track e.id) {
+              <div class="exg__row"><span class="exg__sum">{{ summary(e) }}</span><span class="exg__cost">{{ e.cost }} €</span>
+                <button class="icon-btn icon-btn--danger" (click)="removeExpense(e)"><span class="msr">delete</span></button></div>
+            }
+            <div class="exg__form">
+              @switch (c.key) {
+                @case ('TRANSPORT') {
+                  <div class="g3">
+                    <div class="fld"><label class="fld__l">Fecha</label><input class="i" type="date" [ngModel]="draft(c.key).date" (ngModelChange)="patchExp(c.key,'date',$event)" /></div>
+                    <div class="fld"><label class="fld__l">Hora</label><input class="i" type="time" [ngModel]="draft(c.key).time" (ngModelChange)="patchExp(c.key,'time',$event)" /></div>
+                    <div class="fld"><label class="fld__l">Personas</label><input class="i" type="number" placeholder="0" [ngModel]="draft(c.key).people" (ngModelChange)="patchExp(c.key,'people',+$event)" /></div>
+                  </div>
+                  <div class="g2">
+                    <div class="fld"><label class="fld__l">Lugar de recogida</label><input class="i" placeholder="Origen" [ngModel]="draft(c.key).pickup" (ngModelChange)="patchExp(c.key,'pickup',$event)" /></div>
+                    <div class="fld"><label class="fld__l">Destino</label><input class="i" placeholder="Destino" [ngModel]="draft(c.key).destination" (ngModelChange)="patchExp(c.key,'destination',$event)" /></div>
+                  </div>
+                  <div class="g3">
+                    <div class="fld"><label class="fld__l">Tipo de servicio</label><select class="i" [ngModel]="draft(c.key).serviceType" (ngModelChange)="patchExp(c.key,'serviceType',$event)"><option [ngValue]="undefined" disabled selected>Selecciona…</option><option value="INTERNO">Servicio interno</option><option value="TAXI">Taxi</option><option value="ALQUILER">Alquiler transporte</option><option value="TREN">Tren</option><option value="AVION">Avión</option></select></div>
+                    <div class="fld"><label class="fld__l">A cargo de</label><select class="i" [ngModel]="draft(c.key).responsible" (ngModelChange)="patchExp(c.key,'responsible',$event)"><option [ngValue]="undefined" disabled selected>Selecciona…</option>@for (r of responsibles; track r) { <option [value]="r">{{ r }}</option> }</select></div>
+                    <div class="fld"><label class="fld__l">Coste (€)</label><input class="i" type="number" placeholder="0,00" [ngModel]="draft(c.key).cost" (ngModelChange)="patchExp(c.key,'cost',$event)" /></div>
+                  </div>
+                  <div class="fld"><label class="fld__l">Observaciones</label><input class="i" placeholder="Observaciones" [ngModel]="draft(c.key).notes" (ngModelChange)="patchExp(c.key,'notes',$event)" /></div>
+                }
+                @case ('HOTEL') {
+                  <div class="g3">
+                    <div class="fld"><label class="fld__l">Personas</label><input class="i" type="number" placeholder="0" [ngModel]="draft(c.key).people" (ngModelChange)="patchExp(c.key,'people',+$event)" /></div>
+                    <div class="fld"><label class="fld__l">Habitaciones</label><input class="i" type="number" placeholder="0" [ngModel]="draft(c.key).rooms" (ngModelChange)="patchExp(c.key,'rooms',+$event)" /></div>
+                    <div class="fld"><label class="fld__l">Tipo de habitación</label><select class="i" [ngModel]="draft(c.key).roomType" (ngModelChange)="patchExp(c.key,'roomType',$event)"><option [ngValue]="undefined" disabled selected>Selecciona…</option><option value="INDIVIDUAL">Individual</option><option value="INDIVIDUAL_DESAYUNO">Individual · con desayuno</option><option value="DOBLE">Doble</option><option value="DOBLE_DESAYUNO">Doble · con desayuno</option></select></div>
+                  </div>
+                  <div class="g3">
+                    <div class="fld"><label class="fld__l">Check-in</label><input class="i" type="date" [ngModel]="draft(c.key).checkIn" (ngModelChange)="patchExp(c.key,'checkIn',$event)" /></div>
+                    <div class="fld"><label class="fld__l">Check-out</label><input class="i" type="date" [ngModel]="draft(c.key).checkOut" (ngModelChange)="patchExp(c.key,'checkOut',$event)" /></div>
+                    <div class="fld"><label class="fld__l">Localidad</label><input class="i" placeholder="Localidad" [ngModel]="draft(c.key).location" (ngModelChange)="patchExp(c.key,'location',$event)" /></div>
+                  </div>
+                  <div class="g2">
+                    <div class="fld"><label class="fld__l">A cargo de</label><select class="i" [ngModel]="draft(c.key).responsible" (ngModelChange)="patchExp(c.key,'responsible',$event)"><option [ngValue]="undefined" disabled selected>Selecciona…</option>@for (r of responsibles; track r) { <option [value]="r">{{ r }}</option> }</select></div>
+                    <div class="fld"><label class="fld__l">Coste (€)</label><input class="i" type="number" placeholder="0,00" [ngModel]="draft(c.key).cost" (ngModelChange)="patchExp(c.key,'cost',$event)" /></div>
+                  </div>
+                  <div class="fld"><label class="fld__l">Observaciones</label><input class="i" placeholder="Observaciones" [ngModel]="draft(c.key).notes" (ngModelChange)="patchExp(c.key,'notes',$event)" /></div>
+                }
+                @case ('RESTAURANT') {
+                  <div class="g3">
+                    <div class="fld"><label class="fld__l">Fecha</label><input class="i" type="date" [ngModel]="draft(c.key).date" (ngModelChange)="patchExp(c.key,'date',$event)" /></div>
+                    <div class="fld"><label class="fld__l">Hora</label><input class="i" type="time" [ngModel]="draft(c.key).time" (ngModelChange)="patchExp(c.key,'time',$event)" /></div>
+                    <div class="fld"><label class="fld__l">Personas</label><input class="i" type="number" placeholder="0" [ngModel]="draft(c.key).people" (ngModelChange)="patchExp(c.key,'people',+$event)" /></div>
+                  </div>
+                  <div class="g2">
+                    <div class="fld"><label class="fld__l">Nombre restaurante</label><input class="i" placeholder="Restaurante" [ngModel]="draft(c.key).placeName" (ngModelChange)="patchExp(c.key,'placeName',$event)" /></div>
+                    <div class="fld"><label class="fld__l">Localidad</label><input class="i" placeholder="Localidad" [ngModel]="draft(c.key).location" (ngModelChange)="patchExp(c.key,'location',$event)" /></div>
+                  </div>
+                  <div class="g2">
+                    <div class="fld"><label class="fld__l">A cargo de</label><select class="i" [ngModel]="draft(c.key).responsible" (ngModelChange)="patchExp(c.key,'responsible',$event)"><option [ngValue]="undefined" disabled selected>Selecciona…</option>@for (r of responsibles; track r) { <option [value]="r">{{ r }}</option> }</select></div>
+                    <div class="fld"><label class="fld__l">Coste (€)</label><input class="i" type="number" placeholder="0,00" [ngModel]="draft(c.key).cost" (ngModelChange)="patchExp(c.key,'cost',$event)" /></div>
+                  </div>
+                  <div class="fld"><label class="fld__l">Observaciones (intolerancias / peticiones / tipo menú)</label><input class="i" placeholder="Observaciones" [ngModel]="draft(c.key).notes" (ngModelChange)="patchExp(c.key,'notes',$event)" /></div>
+                }
+                @case ('CATERING') {
+                  <div class="g3">
+                    <div class="fld"><label class="fld__l">Fecha</label><input class="i" type="date" [ngModel]="draft(c.key).date" (ngModelChange)="patchExp(c.key,'date',$event)" /></div>
+                    <div class="fld"><label class="fld__l">Hora</label><input class="i" type="time" [ngModel]="draft(c.key).time" (ngModelChange)="patchExp(c.key,'time',$event)" /></div>
+                    <div class="fld"><label class="fld__l">Tipo</label><select class="i" [ngModel]="draft(c.key).mealType" (ngModelChange)="patchExp(c.key,'mealType',$event)"><option [ngValue]="undefined" disabled selected>Selecciona…</option><option value="DESAYUNO">Desayuno</option><option value="ALMUERZO">Almuerzo</option><option value="COMIDA">Comida</option><option value="CENA">Cena</option></select></div>
+                  </div>
+                  <div class="g3">
+                    <div class="fld"><label class="fld__l">Personas</label><input class="i" type="number" placeholder="0" [ngModel]="draft(c.key).people" (ngModelChange)="patchExp(c.key,'people',+$event)" /></div>
+                    <div class="fld"><label class="fld__l">A cargo de</label><select class="i" [ngModel]="draft(c.key).responsible" (ngModelChange)="patchExp(c.key,'responsible',$event)"><option [ngValue]="undefined" disabled selected>Selecciona…</option>@for (r of responsibles; track r) { <option [value]="r">{{ r }}</option> }</select></div>
+                    <div class="fld"><label class="fld__l">Coste (€)</label><input class="i" type="number" placeholder="0,00" [ngModel]="draft(c.key).cost" (ngModelChange)="patchExp(c.key,'cost',$event)" /></div>
+                  </div>
+                  <div class="fld"><label class="fld__l">Observaciones (intolerancias / peticiones / tipo menú)</label><input class="i" placeholder="Observaciones" [ngModel]="draft(c.key).notes" (ngModelChange)="patchExp(c.key,'notes',$event)" /></div>
+                }
+                @case ('MERCHANDISING') {
+                  <div class="g3">
+                    <div class="fld"><label class="fld__l">Nº bolsas</label><input class="i" type="number" placeholder="0" [ngModel]="draft(c.key).bags" (ngModelChange)="patchExp(c.key,'bags',+$event)" /></div>
+                    <div class="fld"><label class="fld__l">Coste (€)</label><input class="i" type="number" placeholder="0,00" [ngModel]="draft(c.key).cost" (ngModelChange)="patchExp(c.key,'cost',$event)" /></div>
+                    <div class="fld"><label class="fld__l">A cargo de</label><select class="i" [ngModel]="draft(c.key).responsible" (ngModelChange)="patchExp(c.key,'responsible',$event)"><option [ngValue]="undefined" disabled selected>Selecciona…</option>@for (r of responsibles; track r) { <option [value]="r">{{ r }}</option> }</select></div>
+                  </div>
+                  <div class="fld"><label class="fld__l">Descripción del merchandising</label><input class="i" placeholder="Descripción" [ngModel]="draft(c.key).description" (ngModelChange)="patchExp(c.key,'description',$event)" /></div>
+                }
+              }
+              <button class="exg__btn" (click)="addExpense(c.key)" [disabled]="!currentId()"><span class="msr">add</span>Añadir {{ c.label.toLowerCase() }}</button>
+            </div>
+          </div>
+        }
+      </section>
+    } @else {
+      <div class="locked"><span class="msr">lock</span>Activa el módulo <strong>CRM de visitas</strong> para concertar y registrar todos los gastos.</div>
+    }
+  </div>
+
+  <aside class="layout__side">
+    @if (currentId()) {
+      <div class="card">
+        <div class="card__title-row">
+          <h2 class="card__title">Resumen de actividad</h2>
+          <span class="lead-pill" [class.lead-pill--hot]="hotLead()">{{ leadScore() }} pts</span>
+        </div>
+        @for (a of activity(); track $index) {
+          <div class="actrow"><span class="msr">{{ a.icon }}</span><span class="actrow__l">{{ a.label }}</span><span class="actrow__t">{{ a.time }}</span><span class="actrow__w">+{{ a.weight }}</span></div>
+        } @empty { <p class="hint">Sin acciones registradas todavía.</p> }
+      </div>
+    }
+    <div class="card">
+      <h2 class="card__title">¿Cómo accede el visitante?</h2>
+      <button class="access" [class.access--on]="data().accessMethod === 'QR'" (click)="patch('accessMethod','QR')">
+        <span class="msr">qr_code_2</span><div><div class="access__t">Mostrar QR de acceso</div><div class="access__s">Lo escanea con su móvil</div></div>
+      </button>
+      <button class="access" [class.access--on]="data().accessMethod === 'EMAIL'" (click)="patch('accessMethod','EMAIL')">
+        <span class="msr">mail</span><div><div class="access__t">Enviar enlace por email</div></div>
+      </button>
+      <p class="hint">Las visitas <strong>libres</strong> se registran solas cuando el visitante escanea el QR de entrada del showroom.</p>
+    </div>
+
+    @if (crmActive()) {
+      <div class="card">
+        <h2 class="card__title">Resumen de gasto</h2>
+        @for (r of summaryRows(); track r.label) {
+          <div class="sumrow"><span class="msr">{{ r.icon }}</span><span class="sumrow__l">{{ r.label }}</span><span class="sumrow__v">{{ r.total }} €</span></div>
+        } @empty { <p class="hint">Aún no hay gastos registrados.</p> }
+        <div class="sumrow sumrow--total"><span class="sumrow__l">Total visita</span><span class="sumrow__v">{{ total() }} €</span></div>
+      </div>
+    }
+  </aside>
+</div>
+
+<div class="foot">
+  <button class="form__btn form__btn--ghost" [disabled]="!canSave()" (click)="saveVisit(true)">Guardar y volver</button>
+  <button class="form__btn form__btn--primary" [disabled]="!canSave()" (click)="saveVisit()"><span class="msr">check</span>Guardar</button>
+</div>

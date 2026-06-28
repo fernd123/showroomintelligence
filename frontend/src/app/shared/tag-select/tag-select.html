@@ -1,0 +1,20 @@
+<div class="tagsel">
+  <div class="tagsel__chips">
+    @for (v of selected(); track v) {
+      <span class="tagsel__chip">{{ v }}<button type="button" (click)="remove(v)"><span class="msr">close</span></button></span>
+    }
+  </div>
+  <input class="tagsel__input" [placeholder]="placeholder()" [ngModel]="query()" (ngModelChange)="query.set($event)" (keydown.enter)="$event.preventDefault(); canCreate() ? create() : add(query())" />
+  @if (query()) {
+    <div class="tagsel__menu">
+      @for (m of matches(); track m) {
+        <button type="button" class="tagsel__opt" (click)="add(m)">{{ m }}</button>
+      }
+      @if (canCreate()) {
+        <button type="button" class="tagsel__opt tagsel__opt--new" (click)="create()">
+          <span class="msr">add</span>No encontrado. Crear «{{ query() }}»
+        </button>
+      }
+    </div>
+  }
+</div>

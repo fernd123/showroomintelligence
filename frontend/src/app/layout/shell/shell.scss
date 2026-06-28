@@ -1,0 +1,119 @@
+.shell {
+  display: flex;
+  min-height: 100vh;
+
+  &__sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--bg-2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 14px;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+
+  &__mark {
+    width: 32px; height: 32px; border-radius: 9px; position: relative; flex-shrink: 0;
+    background: linear-gradient(150deg, #2a2a32, #161618);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    &::after {
+      content: ''; position: absolute; top: 50%; left: 50%;
+      width: 11px; height: 11px; border-radius: 50%; background: var(--ac);
+      box-shadow: 0 0 10px rgba(77, 116, 255, 0.9); transform: translate(-50%, -50%);
+    }
+  }
+
+  &__company { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 14px; display: block; }
+  &__company-sub { font-size: 10.5px; color: var(--text-mute); }
+
+  &__nav { display: flex; flex-direction: column; gap: 2px; }
+
+  &__showroom { position: relative; margin-bottom: 14px; }
+
+  &__showroom-btn {
+    width: 100%; display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px;
+    padding: 9px 11px; color: var(--text);
+  }
+  &__showroom-icon { font-size: 17px; color: var(--ac); }
+  &__showroom-text { flex: 1; text-align: left; min-width: 0; }
+  &__showroom-label { font-size: 9px; color: var(--text-mute); letter-spacing: 0.06em; display: block; }
+  &__showroom-name { font-size: 12.5px; font-weight: 600; }
+
+  &__showroom-menu {
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20;
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px;
+    padding: 6px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  }
+  &__showroom-item {
+    width: 100%; display: flex; align-items: center; gap: 9px;
+    background: transparent; border: none; color: var(--text);
+    padding: 9px 10px; border-radius: 8px; font-size: 12.5px; text-align: left;
+    .msr { font-size: 16px; color: var(--text-mute); }
+    &:hover { background: rgba(127, 127, 127, 0.1); }
+  }
+  &__showroom-check { margin-left: auto; color: var(--ac) !important; }
+
+  &__theme {
+    margin-top: auto;
+    display: flex; gap: 3px; padding: 3px; margin-bottom: 8px;
+    background: var(--bg); border: 1px solid var(--border-strong); border-radius: 10px;
+  }
+  &__theme-opt {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px;
+    background: transparent; border: none; color: var(--text-mute);
+    padding: 6px; border-radius: 7px; font-size: 11px; font-weight: 600;
+    .msr { font-size: 15px; }
+    &--on { background: rgba(59, 108, 255, 0.16); color: var(--ac); }
+  }
+
+  &__group-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px; letter-spacing: 0.14em; color: #475569;
+    padding: 16px 11px 8px;
+  }
+
+  &__link {
+    display: flex; align-items: center; gap: 11px;
+    padding: 9px 11px; border-radius: 9px;
+    font-size: 13px; font-weight: 500; color: var(--text-dim);
+    transition: background 0.12s, color 0.12s;
+
+    &:hover { color: var(--text); background: rgba(255, 255, 255, 0.03); }
+    &--active { color: var(--text); background: rgba(59, 108, 255, 0.14); font-weight: 600; }
+    &--active &-icon { color: var(--ac); }
+  }
+
+  &__link-icon { font-size: 18px; color: var(--text-mute); }
+
+  &__user {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 8px 2px; border-top: 1px solid var(--border);
+  }
+
+  &__avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--ac), var(--ac-3)); flex-shrink: 0;
+  }
+
+  &__user-text { flex: 1; min-width: 0; }
+  &__user-name { font-size: 12px; font-weight: 600; display: block; }
+  &__user-role { font-size: 10px; color: var(--text-mute); }
+
+  &__logout {
+    background: transparent; border: none; color: var(--text-mute);
+    display: flex; align-items: center; padding: 6px; border-radius: 8px;
+    &:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+  }
+
+  &__content { flex: 1; min-width: 0; padding: 28px 32px; overflow: auto; }
+}

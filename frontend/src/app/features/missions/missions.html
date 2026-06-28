@@ -1,0 +1,74 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Objetivos del showroom</h1>
+    <p class="page-head__sub">Misiones de gamificación · {{ rows().length }}</p>
+  </div>
+  <button class="page-head__add" (click)="add()"><span class="msr">add</span>Nueva misión</button>
+</header>
+
+<div class="reward-box">
+  <div class="reward-box__head"><span class="msr">redeem</span><span>Premio final · al completar todas las misiones</span></div>
+  <div class="reward-box__row">
+    <input class="form__input" [ngModel]="reward()" (ngModelChange)="reward.set($event)" placeholder="Ej. Café gratis + catálogo impreso" />
+    <button class="form__btn form__btn--primary" (click)="saveReward()"><span class="msr">check</span>Guardar</button>
+  </div>
+  @if (rewardSaved()) { <div class="reward-box__ok"><span class="msr">check_circle</span>Premio guardado</div> }
+</div>
+
+<div class="grid2">
+  @for (m of rows(); track m.id) {
+    <article class="card mission">
+      <div class="mission__icon"><span class="msr">{{ m.icon || 'flag' }}</span></div>
+      <div class="mission__body">
+        <h2 class="mission__title">{{ m.title }}</h2>
+        <span class="mission__goal">{{ goalLabel(m.goalType) }} · objetivo {{ m.target }}</span>
+        <span class="avail-badge"><span class="msr">{{ m.availableInAll ? 'public' : 'store' }}</span>{{ availability(m) }}</span>
+      </div>
+      <span class="mission__xp">+{{ m.xpReward }} XP</span>
+      <div class="row-actions">
+        <button class="icon-btn" (click)="edit(m)"><span class="msr">edit</span></button>
+        <button class="icon-btn icon-btn--danger" (click)="remove(m)"><span class="msr">delete</span></button>
+      </div>
+    </article>
+  } @empty {
+    <div class="card__empty">No hay misiones en esta sede.</div>
+  }
+</div>
+
+@if (draft(); as d) {
+  <app-modal [title]="editId() ? 'Editar misión' : 'Nueva misión'" (dismiss)="draft.set(null)">
+    <div class="form">
+      <div class="form__field"><label class="form__label">Título</label>
+        <input class="form__input" [ngModel]="d.title" (ngModelChange)="patch('title', $event)" /></div>
+      <div class="form__row">
+        <div class="form__field"><label class="form__label">Icono</label>
+          <app-icon-select [value]="d.icon || ''" (valueChange)="patch('icon', $event)"></app-icon-select></div>
+        <div class="form__field"><label class="form__label">Tipo de objetivo</label>
+          <select class="form__select" [ngModel]="d.goalType" (ngModelChange)="patch('goalType', $event)">
+            @for (g of goals; track g.value) { <option [value]="g.value">{{ g.label }}</option> }
+          </select></div>
+      </div>
+      <div class="form__row">
+        <div class="form__field"><label class="form__label">Objetivo (nº)</label>
+          <input class="form__input" type="number" [ngModel]="d.target" (ngModelChange)="patch('target', +$event)" /></div>
+        <div class="form__field"><label class="form__label">Recompensa XP</label>
+          <input class="form__input" type="number" [ngModel]="d.xpReward" (ngModelChange)="patch('xpReward', +$event)" /></div>
+      </div>
+      <div class="form__field">
+        <label class="form__label">Disponibilidad</label>
+        <label class="avail-all"><input type="checkbox" [ngModel]="d.availableInAll" (ngModelChange)="patch('availableInAll', $event)" /> Disponible en todas las sedes</label>
+        @if (!d.availableInAll) {
+          <div class="avail-list">
+            @for (s of allShowrooms(); track s.id) {
+              <label class="avail-item"><input type="checkbox" [checked]="isOn(s.id)" (change)="toggleShowroom(s.id)" /> {{ s.name }}</label>
+            }
+          </div>
+        }
+      </div>
+      <div class="form__actions">
+        <button class="form__btn form__btn--ghost" (click)="draft.set(null)">Cancelar</button>
+        <button class="form__btn form__btn--primary" (click)="save()"><span class="msr">check</span>Guardar</button>
+      </div>
+    </div>
+  </app-modal>
+}

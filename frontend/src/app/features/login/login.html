@@ -1,0 +1,83 @@
+<div class="login">
+  <!-- Panel izquierdo: formulario -->
+  <div class="login__form-side">
+    <div class="login__glow"></div>
+    <div class="login__form-wrap">
+      <div class="login__brand">
+        <span class="login__mark"></span>
+        <div>
+          <div class="login__brand-name">Showroom Intelligence</div>
+          <div class="login__brand-sub">BACKOFFICE</div>
+        </div>
+      </div>
+
+      <h1 class="login__title">Inicia sesión</h1>
+      <p class="login__subtitle">Gestiona tus showrooms y tus leads.</p>
+
+      <form class="login__form" (ngSubmit)="submit()">
+        <div class="login__field">
+          <label class="login__label">Email corporativo</label>
+          <input
+            class="login__input"
+            type="email"
+            name="email"
+            autocomplete="username"
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+            required />
+        </div>
+
+        <div class="login__field">
+          <label class="login__label">Contraseña</label>
+          <div class="login__input login__input--with-icon">
+            <input
+              class="login__input-bare"
+              [type]="showPassword() ? 'text' : 'password'"
+              name="password"
+              autocomplete="current-password"
+              [ngModel]="password()"
+              (ngModelChange)="password.set($event)"
+              required />
+            <span class="msr login__eye" (click)="showPassword.set(!showPassword())">
+              {{ showPassword() ? 'visibility' : 'visibility_off' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="login__row">
+          <label class="login__remember">
+            <span class="msr login__check">{{ remember() ? 'check_box' : 'check_box_outline_blank' }}</span>
+            <input type="checkbox" class="login__check-input" [ngModel]="remember()" (ngModelChange)="remember.set($event)" name="remember" />
+            Recordarme
+          </label>
+          <span class="login__forgot">¿Olvidaste tu contraseña?</span>
+        </div>
+
+        @if (error()) {
+          <div class="login__error"><span class="msr login__error-icon">error</span>{{ error() }}</div>
+        }
+
+        <button class="login__submit" type="submit" [disabled]="loading()">
+          <span class="msr">login</span>
+          @if (loading()) { Entrando… } @else { Entrar }
+        </button>
+
+        <div class="login__divider"><span></span><em>O</em><span></span></div>
+
+        <button class="login__sso" type="button">
+          <span class="msr login__sso-icon">shield</span>Continuar con SSO
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Panel derecho: marca + métricas -->
+  <div class="login__brand-side">
+    <div class="login__brand-grid"></div>
+    <div class="login__brand-center">
+      <span class="login__mark login__mark--lg"></span>
+      <div class="login__tagline">Cada visita,<br>un dato que vende</div>
+      <p class="login__metric">1.240 visitas · 18% de conversión este mes</p>
+    </div>
+  </div>
+</div>

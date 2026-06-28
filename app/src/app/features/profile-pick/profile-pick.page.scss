@@ -1,0 +1,23 @@
+.pp {
+  --background: var(--brand-bg);
+  &__pad { padding: 52px 20px 120px; }
+  &__back { width: 38px; height: 38px; border-radius: 50%; background: rgba(127,127,127,0.14); border: 1px solid rgba(127,127,127,0.25); color: var(--brand-text); display: flex; align-items: center; justify-content: center; margin-bottom: 18px; ion-icon { font-size: 18px; } }
+  &__step { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand-primary); }
+  &__title { font-size: 26px; margin: 6px 0 6px; }
+  &__sub { font-size: 13.5px; color: var(--brand-mute); margin: 0 0 22px; }
+  &__list { display: flex; flex-direction: column; gap: 11px; }
+  &__empty { color: var(--brand-mute); font-size: 13px; }
+  &__err { margin-top: 14px; font-size: 12.5px; color: #f87171; }
+  &__bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--brand-bg) 70%, transparent); }
+  &__cta { --background: var(--brand-primary); --color: var(--brand-on-primary); --border-radius: 14px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; }
+}
+.pt {
+  display: flex; align-items: center; gap: 13px; width: 100%; text-align: left;
+  background: var(--brand-surface); border: 1px solid rgba(127,127,127,0.18); border-radius: 15px; padding: 15px; color: var(--brand-text);
+  &--on { border-color: var(--brand-primary); background: color-mix(in srgb, var(--brand-primary) 9%, var(--brand-surface)); }
+  &__ic { width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--brand-primary) 13%, transparent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; .msr { font-size: 23px; color: var(--brand-primary); } }
+  &__body { flex: 1; display: flex; flex-direction: column; }
+  &__name { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 15px; }
+  &__desc { font-size: 12px; color: var(--brand-mute); margin-top: 3px; line-height: 1.4; }
+  &__check { color: var(--brand-primary); font-size: 22px; font-variation-settings: 'FILL' 1; }
+}

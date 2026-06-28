@@ -1,0 +1,144 @@
+.rep {
+  --background: var(--brand-bg);
+
+  &__pad {
+    padding: 48px 22px 36px;
+    box-sizing: border-box;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__center {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 16px; min-height: 70vh;
+    color: var(--brand-mute); text-align: center;
+  }
+
+  /* Hero */
+  &__hero { text-align: center; padding: 20px 0 24px; }
+
+  &__icon {
+    width: 72px; height: 72px; border-radius: 20px;
+    background: var(--brand-primary);
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+    .msr { font-size: 36px; color: #fff; font-variation-settings: 'FILL' 1; }
+  }
+
+  &__tag {
+    font-size: 10px; letter-spacing: 0.12em; color: var(--brand-mute);
+    margin-bottom: 10px;
+  }
+
+  &__title {
+    font-size: 28px;
+    margin: 0 0 10px;
+    line-height: 1.15;
+  }
+
+  &__sub {
+    font-size: 13.5px;
+    color: var(--brand-mute);
+    line-height: 1.55;
+    margin: 0 auto;
+    max-width: 300px;
+  }
+
+  /* CTAs */
+  &__cta {
+    margin-top: 22px;
+    --background: var(--brand-primary);
+    --color: var(--brand-on-primary);
+    --border-radius: 14px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    height: 54px;
+  }
+
+  &__share {
+    margin-top: 10px;
+    --border-radius: 14px;
+    --border-color: rgba(127,127,127,0.3);
+    --color: var(--brand-text);
+    font-weight: 600;
+  }
+
+  /* Prize banner */
+  &__prize {
+    display: flex; align-items: center; gap: 13px;
+    margin-top: 16px;
+    background: color-mix(in srgb, var(--brand-primary) 10%, var(--brand-surface));
+    border: 1px solid color-mix(in srgb, var(--brand-primary) 35%, transparent);
+    border-radius: 14px;
+    padding: 15px 16px;
+    &-ic { font-size: 28px; color: var(--brand-primary); font-variation-settings: 'FILL' 1; flex-shrink: 0; }
+    &-t  { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 14.5px; }
+    &-v  { font-size: 12.5px; color: var(--brand-mute); margin-top: 3px; }
+  }
+
+  /* AI narrative collapsible */
+  &__narrative-toggle {
+    display: flex; align-items: center; gap: 8px;
+    width: 100%; margin-top: 16px; padding: 13px 14px;
+    background: var(--brand-surface);
+    border: 1px solid rgba(127,127,127,0.16);
+    border-radius: 13px;
+    font-size: 13px; font-weight: 600; color: var(--brand-text);
+    ion-icon { font-size: 17px; color: var(--brand-primary); }
+  }
+
+  &__narrative {
+    margin-top: 6px;
+    background: var(--brand-surface);
+    border: 1px solid rgba(127,127,127,0.16);
+    border-radius: 13px;
+    padding: 15px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--brand-text);
+    opacity: 0.92;
+  }
+
+  &__pending {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 18px;
+    color: var(--brand-mute); font-size: 13px;
+  }
+
+  &__hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--brand-mute);
+    margin-top: 10px;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Stats row */
+.stats {
+  display: flex; gap: 10px; margin-top: 20px;
+}
+.stat {
+  flex: 1;
+  background: var(--brand-surface);
+  border: 1px solid rgba(127,127,127,0.16);
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+
+  &__v {
+    display: block;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800;
+    font-size: 24px;
+    color: var(--brand-primary);
+  }
+  &__l {
+    font-size: 10.5px;
+    color: var(--brand-mute);
+    margin-top: 4px;
+    display: block;
+  }
+}

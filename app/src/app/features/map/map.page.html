@@ -1,0 +1,43 @@
+<ion-content [fullscreen]="true" class="map">
+  <div class="map__head">
+    <button class="map__back" (click)="back()"><ion-icon name="arrow-back"></ion-icon></button>
+    <h1 class="display map__title">Tu recorrido</h1>
+  </div>
+
+  @if (loading()) {
+    <div class="map__center"><ion-spinner name="crescent"></ion-spinner></div>
+  } @else if (map(); as m) {
+    @if (floors().length > 1) {
+      <div class="floors">
+        @for (f of floors(); track f.level) {
+          <button class="floors__b" [class.floors__b--on]="activeFloor() === f.level" (click)="setFloor(f.level)">{{ f.name || ('Planta ' + f.level) }}</button>
+        }
+      </div>
+    }
+    <div class="plan">
+      @if (planUrl()) { <img class="plan__bg" [src]="planUrl()" alt="plano" /> }
+      @else { <div class="plan__grid"></div> }
+
+      <svg class="plan__svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polyline [attr.points]="routeLine()" fill="none" stroke="var(--brand-primary)" stroke-width="0.7"
+                  stroke-dasharray="2 1.4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+
+      @for (p of m.pins; track p.id) {
+        <div class="pin" [class.pin--entrance]="p.type === 'ENTRANCE'" [style.left.%]="p.x" [style.top.%]="p.y">
+          <span class="msr">{{ iconFor(p.type) }}</span>
+          @if (p.label) { <span class="pin__lbl">{{ p.label }}</span> }
+        </div>
+      }
+    </div>
+
+    <div class="steps">
+      <div class="steps__label mono">Orden sugerido</div>
+      @for (p of routePins(); track p.id; let i = $index) {
+        <div class="step"><span class="step__n">{{ i + 1 }}</span><span>{{ p.label || 'Parada' }}</span></div>
+      } @empty { <p class="map__empty">Aún no hay un recorrido definido para esta sede.</p> }
+    </div>
+  } @else {
+    <p class="map__empty">No hay mapa disponible.</p>
+  }
+</ion-content>

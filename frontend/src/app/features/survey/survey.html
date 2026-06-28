@@ -1,0 +1,70 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Encuesta de personalidad</h1>
+    <p class="page-head__sub">Arrastra para reordenar · pesos que calculan el vector · {{ questions().length }}</p>
+  </div>
+  <button class="page-head__add" (click)="add()"><span class="msr">add</span>Nueva pregunta</button>
+</header>
+
+<div class="qlist">
+  @for (q of questions(); track q.id; let i = $index) {
+    <article class="q" draggable="true"
+             (dragstart)="onDragStart(i)" (dragover)="$event.preventDefault()" (drop)="onDrop(i)"
+             [class.q--drag]="dragIndex() === i">
+      <div class="q__head">
+        <span class="q__grip msr" title="Arrastra para reordenar">drag_indicator</span>
+        <span class="q__num">{{ i + 1 }}</span>
+        <h2 class="q__text">{{ q.text }}</h2>
+        <span class="q__type">{{ q.type }}</span>
+        <button class="icon-btn" (click)="edit(q)"><span class="msr">edit</span></button>
+        <button class="icon-btn icon-btn--danger" (click)="remove(q)"><span class="msr">delete</span></button>
+      </div>
+      <div class="q__options">
+        @for (o of q.options; track o.id) {
+          <div class="q__opt">
+            @if (o.imageUrl) { <span class="q__opt-img" [style.background-image]="'url(' + o.imageUrl + ')'"></span> }
+            <span class="q__opt-label">{{ o.label }}</span>
+            <span class="q__opt-weights">{{ weights(o) }}</span>
+          </div>
+        }
+      </div>
+    </article>
+  } @empty {
+    <div class="qlist__empty">No hay preguntas configuradas.</div>
+  }
+</div>
+
+@if (open()) {
+  <app-modal [title]="editId() ? 'Editar pregunta' : 'Nueva pregunta'" (dismiss)="open.set(false)">
+    <div class="form">
+      <div class="form__field"><label class="form__label">Enunciado</label>
+        <input class="form__input" [ngModel]="text()" (ngModelChange)="text.set($event)" /></div>
+      <div class="form__field"><label class="form__label">Tipo</label>
+        <select class="form__select" [ngModel]="type()" (ngModelChange)="type.set($event)">
+          <option value="VISUAL">Visual (con imagen)</option>
+          <option value="OPTION">Opción (texto)</option>
+          <option value="SCALE">Escala</option>
+        </select></div>
+      <div class="form__field"><label class="form__label">Opciones de respuesta</label>
+        @for (o of opts(); track $index; let i = $index) {
+          <div class="opt-edit">
+            <label class="opt-edit__img" [style.background-image]="o.imageUrl ? 'url(' + o.imageUrl + ')' : null">
+              @if (!o.imageUrl) { <span class="msr">add_photo_alternate</span> }
+              <input type="file" accept="image/*" hidden (change)="pickImage(i, $event)" />
+            </label>
+            <div class="opt-edit__fields">
+              <input class="form__input" [ngModel]="o.label" (ngModelChange)="patchOpt(i, 'label', $event)" placeholder="Etiqueta de la respuesta" />
+              <app-personality-select [value]="o.personality" (valueChange)="patchOpt(i, 'personality', $event)"></app-personality-select>
+            </div>
+            <button class="icon-btn icon-btn--danger" (click)="removeOpt(i)" title="Quitar opción"><span class="msr">close</span></button>
+          </div>
+        }
+        <button class="form__btn form__btn--ghost" (click)="addOpt()" style="align-self:flex-start"><span class="msr">add</span>Añadir opción</button>
+      </div>
+      <div class="form__actions">
+        <button class="form__btn form__btn--ghost" (click)="open.set(false)">Cancelar</button>
+        <button class="form__btn form__btn--primary" (click)="save()"><span class="msr">check</span>Guardar</button>
+      </div>
+    </div>
+  </app-modal>
+}

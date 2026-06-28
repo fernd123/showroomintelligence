@@ -1,0 +1,13 @@
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex;
+  background: color-mix(in srgb, var(--brand-surface) 96%, transparent);
+  backdrop-filter: blur(14px); border-top: 1px solid rgba(127,127,127,0.18);
+  padding: 9px 6px calc(9px + env(safe-area-inset-bottom));
+}
+.tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  background: none; border: none; color: var(--brand-mute); padding: 4px 0;
+  .msr { font-size: 23px; }
+  &__l { font-size: 9.5px; font-weight: 500; }
+  &--on { color: var(--brand-primary); .msr { font-variation-settings: 'FILL' 1; } &  .tab__l { font-weight: 700; } }
+}

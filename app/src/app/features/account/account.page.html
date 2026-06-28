@@ -1,0 +1,46 @@
+<ion-content [fullscreen]="true" class="acc">
+  <div class="acc__pad">
+    <button class="acc__back" (click)="back()"><ion-icon name="arrow-back"></ion-icon></button>
+    <div class="acc__step mono">Paso 1 de 2</div>
+    <h1 class="display acc__title">Empieza tu visita</h1>
+    <p class="acc__sub">Con tus datos guardamos tu memoria de diseño para que la consultes después.</p>
+
+    <label class="fld">
+      <span class="fld__l">Nombre y apellidos <i>*</i></span>
+      <input class="fld__i" [(ngModel)]="name" placeholder="Tu nombre" />
+    </label>
+
+    <label class="fld">
+      <span class="fld__l">Email <i>*</i></span>
+      <input class="fld__i" type="email" [(ngModel)]="email" (blur)="onEmailBlur()" placeholder="tu@email.com" />
+    </label>
+
+    <label class="fld">
+      <span class="fld__l">Teléfono <i>*</i></span>
+      <input class="fld__i" type="tel" [(ngModel)]="phone" placeholder="+34 600 000 000" />
+    </label>
+
+    <div class="fld">
+      <span class="fld__l">¿Acudes como…?</span>
+      <div class="seg">
+        <button class="seg__b" [class.seg__b--on]="kind === 'PARTICULAR'" (click)="setKind('PARTICULAR')">Particular</button>
+        <button class="seg__b" [class.seg__b--on]="kind === 'EMPRESA'" (click)="setKind('EMPRESA')">Empresa</button>
+      </div>
+    </div>
+
+    @if (kind === 'EMPRESA') {
+      <label class="fld">
+        <span class="fld__l">Nombre de empresa <i>*</i></span>
+        <input class="fld__i" [(ngModel)]="company" placeholder="Tu empresa" />
+      </label>
+    }
+
+    @if (resumed()) { <div class="acc__resumed"><ion-icon name="arrow-forward"></ion-icon>{{ resumed() }}</div> }
+  </div>
+
+  <div class="acc__bar">
+    <ion-button expand="block" class="acc__cta" [disabled]="!canNext" (click)="next()">
+      Continuar<ion-icon slot="end" name="arrow-forward"></ion-icon>
+    </ion-button>
+  </div>
+</ion-content>

@@ -1,0 +1,75 @@
+<ion-content [fullscreen]="true" class="col">
+  @if (loading()) {
+    <div class="col__center"><ion-spinner name="crescent"></ion-spinner></div>
+  } @else if (collection(); as c) {
+    <div class="col__hero">
+      @if (images().length) {
+        <div class="col__img" [style.background-image]="'url(' + images()[0].url + ')'"></div>
+      } @else { <div class="col__img col__img--ph"></div> }
+      <button class="col__back" (click)="back()"><ion-icon name="arrow-back"></ion-icon></button>
+    </div>
+
+    <div class="col__pad">
+      <h1 class="display col__name">{{ c.name }}</h1>
+      @if (c.brand) { <div class="col__brand">{{ c.brand }}</div> }
+      @if (c.description) { <p class="col__desc">{{ c.description }}</p> }
+
+      @if (c.externalUrl) {
+        <button class="col__sheet-btn" (click)="openSheet()">
+          <ion-icon name="arrow-forward"></ion-icon>
+          Ver ficha completa
+        </button>
+      }
+
+      @if (c.finishes.length) {
+        <div class="col__label mono">Acabados</div>
+        <div class="chips">@for (f of c.finishes; track f) { <span class="chip">{{ f }}</span> }</div>
+      }
+      @if (c.formats.length) {
+        <div class="col__label mono">Formatos</div>
+        <div class="chips">@for (f of c.formats; track f) { <span class="chip chip--mono">{{ f }}</span> }</div>
+      }
+
+      @if (c.attachments && c.attachments.length && files().length) {
+        <div class="col__label mono">Ficheros</div>
+        @for (f of files(); track f.url) {
+          <a class="file" [href]="f.url" target="_blank"><ion-icon name="share-social"></ion-icon>{{ f.label || 'Documento' }}</a>
+        }
+      }
+
+      @if (related().length) {
+        <div class="col__label mono">Colecciones relacionadas</div>
+        <div class="rel">
+          @for (r of related(); track r.id) {
+            <button class="rel__c" (click)="open(r.id)">
+              <div class="rel__img" [style.background-image]="thumb(r) ? 'url(' + thumb(r) + ')' : null"></div>
+              <span>{{ r.name }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="col__bar">
+      <span class="col__prompt mono">¿Te inspira esta pieza?</span>
+      <div class="col__actions">
+        <button class="fav" [class.fav--on]="saved()" (click)="save()"><ion-icon [name]="saved() ? 'bookmark' : 'bookmark-outline'"></ion-icon></button>
+        <button class="fav" [class.fav--on]="liked()" (click)="like()"><ion-icon name="thumbs-up"></ion-icon></button>
+        <button class="love" [class.love--on]="loved()" (click)="love()">
+          <ion-icon [name]="loved() ? 'heart' : 'heart-outline'"></ion-icon>{{ loved() ? 'Te encanta' : 'Me encanta' }}
+        </button>
+      </div>
+    </div>
+
+    @if (recoToast(); as r) {
+      <button class="reco-toast" (click)="openReco()">
+        <ion-icon name="sparkles-outline"></ion-icon>
+        <span class="reco-toast__body">
+          <span class="reco-toast__k">También te puede gustar · {{ r.matchPct }}%</span>
+          <span class="reco-toast__name">{{ r.name }}</span>
+        </span>
+        <ion-icon name="arrow-forward" class="reco-toast__go"></ion-icon>
+      </button>
+    }
+  }
+</ion-content>

@@ -1,0 +1,85 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">API · Integración</h1>
+    <p class="page-head__sub">Endpoints REST para conectar herramientas externas a tu backoffice</p>
+  </div>
+</header>
+
+<div class="api-layout">
+
+  <!-- Cómo autenticarse -->
+  <section class="card auth-card">
+    <h2 class="card__title"><span class="msr" style="vertical-align:middle;font-size:16px;margin-right:6px;">lock</span>Autenticación</h2>
+    <p class="auth-card__intro">
+      La API usa <strong>tokens JWT</strong>. Necesitas obtener uno con tu cuenta de administrador y enviarlo en cada petición.
+    </p>
+
+    <div class="auth-steps">
+      <div class="auth-step">
+        <span class="auth-step__num">1</span>
+        <div class="auth-step__body">
+          <strong>Obtén tu token</strong> llamando al endpoint de login:
+          <div class="code-block">
+            <span class="code-verb">POST</span>
+            <code>{{ baseUrl.replace('/public', '') }}/auth/login</code>
+          </div>
+          <div class="code-block code-block--body">
+            <code>&#123; "email": "admin@tuempresa.com", "password": "tu_contraseña" &#125;</code>
+          </div>
+          <p class="auth-step__note">La respuesta incluye un campo <code>token</code> que es tu JWT.</p>
+        </div>
+      </div>
+
+      <div class="auth-step">
+        <span class="auth-step__num">2</span>
+        <div class="auth-step__body">
+          <strong>Incluye el token</strong> en la cabecera <code>Authorization</code> de cada petición:
+          <div class="code-block">
+            <code>Authorization: Bearer &lt;token&gt;</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-step">
+        <span class="auth-step__num">3</span>
+        <div class="auth-step__body">
+          <strong>URL base</strong> de todos los endpoints de esta API:
+          <div class="code-block">
+            <code>{{ baseUrl }}</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-note">
+      <span class="msr" style="font-size:14px;color:#d97706;">info</span>
+      Los tokens expiran tras 24 horas. Vuelve a llamar al login para renovarlo.
+    </div>
+  </section>
+
+  <!-- Grupos de endpoints -->
+  @for (group of groups; track group.label) {
+    <section class="card">
+      <h2 class="card__title">
+        <span class="msr" style="font-size:16px;vertical-align:middle;margin-right:6px;">{{ group.icon }}</span>
+        {{ group.label }}
+      </h2>
+      @for (ep of group.endpoints; track ep.path) {
+        <div class="ep">
+          <span class="ep__method ep__method--get">{{ ep.method }}</span>
+          <div class="ep__info">
+            <code class="ep__path">{{ ep.path }}</code>
+            <span class="ep__desc">{{ ep.description }}</span>
+            @if (ep.params) {
+              <span class="ep__params">
+                <span class="msr" style="font-size:12px;">tune</span>
+                Parámetros: {{ ep.params }}
+              </span>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  }
+
+</div>

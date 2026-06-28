@@ -1,0 +1,40 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Visitantes &amp; Leads</h1>
+    <p class="page-head__sub">{{ rows().length }} visitas · {{ hotCount }} leads calientes · ordenados por Lead Score</p>
+  </div>
+  <div class="seg">
+    <button class="seg__opt" [class.seg__opt--on]="!onlyHot()" (click)="onlyHot.set(false)">Todos</button>
+    <button class="seg__opt" [class.seg__opt--on]="onlyHot()" (click)="onlyHot.set(true)">
+      <span class="msr">local_fire_department</span>Calientes
+    </button>
+  </div>
+</header>
+
+<div class="table">
+  <div class="table__head">
+    <span>#</span><span>Visitante</span><span>Tipo</span><span>Lead Score</span><span>Estado</span><span></span>
+  </div>
+  @for (row of rows(); track row.visitId; let i = $index) {
+    <a class="table__row" [routerLink]="['/visitors', row.visitId]">
+      <span class="table__rank" [class.table__rank--lead]="i < 2">{{ i + 1 }}</span>
+      <span class="table__visitor">
+        <span class="table__name">{{ row.visitorName || 'Visitante' }}
+          @if (row.hot) { <span class="msr table__fire">local_fire_department</span> }
+        </span>
+        @if (row.company) { <span class="table__company">{{ row.company }}</span> }
+      </span>
+      <span class="table__type">{{ row.visitorType || '—' }}</span>
+      <span class="table__score">
+        <strong>{{ row.leadScore }}</strong>
+        <span class="table__bar"><span class="table__fill" [style.width.%]="row.leadScore"></span></span>
+      </span>
+      <span>
+        <span class="badge" [class.badge--hot]="row.hot">{{ row.hot ? 'Caliente' : row.status }}</span>
+      </span>
+      <span class="msr table__chevron">chevron_right</span>
+    </a>
+  } @empty {
+    <div class="table__empty">No hay visitas en esta sede todavía.</div>
+  }
+</div>

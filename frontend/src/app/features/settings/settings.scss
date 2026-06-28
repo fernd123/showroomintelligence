@@ -1,0 +1,7 @@
+.brand-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; @media (max-width: 900px) { grid-template-columns: 1fr; } }
+.srow { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 13px; &:last-child { border-bottom: none; } span { color: var(--text-dim); } }
+.plan {
+  &__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  &__name { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; color: var(--text-mute); }
+  &__price { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; color: var(--ac); margin: 4px 0 14px; span { font-family: 'Plus Jakarta Sans'; font-size: 13px; color: var(--text-dim); } }
+}

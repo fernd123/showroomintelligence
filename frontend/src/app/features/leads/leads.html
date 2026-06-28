@@ -1,0 +1,69 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Leads</h1>
+    <p class="page-head__sub">{{ rows().length }} leads · {{ hotCount }} calientes · resultado de las visitas</p>
+  </div>
+  <div class="seg">
+    <button class="seg__opt" [class.seg__opt--on]="!onlyHot()" (click)="onlyHot.set(false)">Todos</button>
+    <button class="seg__opt" [class.seg__opt--on]="onlyHot()" (click)="onlyHot.set(true)"><span class="msr">local_fire_department</span>Calientes</button>
+    <button class="seg__csv" (click)="exportCsv()"><span class="msr">download</span>Exportar CSV</button>
+  </div>
+</header>
+
+<div class="vl">
+  <div class="vl__list">
+    <div class="lead-head"><span>#</span><span>Lead</span><span>Score</span></div>
+    @for (row of rows(); track row.visitId; let i = $index) {
+      <button class="lead" [class.lead--on]="selectedId() === row.visitId" (click)="select(row.visitId)">
+        <span class="lead__rank" [class.lead__rank--lead]="i < 2">{{ i + 1 }}</span>
+        <span class="lead__visitor">
+          <span class="lead__name">{{ row.visitorName || 'Lead' }}
+            @if (row.hot) { <span class="msr lead__fire">local_fire_department</span> }
+          </span>
+          <span class="lead__meta">{{ row.company || 'Particular' }}</span>
+        </span>
+        <span class="lead__score"><strong>{{ row.leadScore }}</strong>
+          <span class="lead__bar"><span class="lead__fill" [style.width.%]="row.leadScore"></span></span></span>
+      </button>
+    } @empty { <div class="vl__empty">No hay leads en esta sede.</div> }
+  </div>
+
+  @if (detail(); as v) {
+    <aside class="vl__panel">
+      <div class="vp__head">
+        <div class="vp__avatar"></div>
+        <div class="vp__id">
+          <span class="vp__name">{{ v.visitorName || 'Lead' }}</span>
+          <span class="vp__sub">{{ v.companyName ? 'Empresa' : 'Particular' }}</span>
+        </div>
+        @if (v.hotLead) { <span class="vp__hot"><span class="msr">local_fire_department</span></span> }
+      </div>
+
+      <div class="vp__label">Ficha de contacto</div>
+      <div class="contact">
+        <div class="contact__row"><span class="msr">person</span><span class="contact__k">Nombre</span><span class="contact__v">{{ v.visitorName || '—' }}</span></div>
+        <div class="contact__row"><span class="msr">{{ v.companyName ? 'business' : 'home' }}</span><span class="contact__k">Tipo</span><span class="contact__v">{{ v.companyName ? 'Empresa' : 'Particular' }}</span></div>
+        @if (v.companyName) { <div class="contact__row"><span class="msr">domain</span><span class="contact__k">Empresa</span><span class="contact__v">{{ v.companyName }}</span></div> }
+        <div class="contact__row"><span class="msr">badge</span><span class="contact__k">Perfil</span><span class="contact__v">{{ v.visitorType || '—' }}</span></div>
+        <div class="contact__row"><span class="msr">mail</span><span class="contact__k">Email</span><span class="contact__v">{{ v.visitorName ? '—' : '—' }}</span></div>
+      </div>
+
+      <div class="vp__label">Interés (vector)</div>
+      @for (a of vector(); track a.style) {
+        <div class="vp__vec"><div class="vp__vec-head"><span>{{ a.style }}</span><span>{{ a.pct }}</span></div>
+          <div class="vp__vec-bar"><div class="vp__vec-fill" [style.width.%]="a.pct"></div></div></div>
+      } @empty { <p class="vp__empty">Sin perfil de estilo.</p> }
+
+      <div class="vp__label">Señales</div>
+      <div class="signals">
+        @for (it of v.interactions; track $index) {
+          <div class="signals__row"><span class="msr">{{ iconFor(it.type) }}</span><span class="signals__t">{{ labelFor(it.type) }}</span><span class="signals__time">{{ timeOf(it.occurredAt) }}</span><span class="signals__w">+{{ it.weight }}</span></div>
+        } @empty { <p class="vp__empty">Sin señales todavía.</p> }
+      </div>
+
+      <div class="vp__actions">
+        <a class="vp__btn vp__btn--primary" href="mailto:"><span class="msr">mail</span>Contactar</a>
+      </div>
+    </aside>
+  }
+</div>

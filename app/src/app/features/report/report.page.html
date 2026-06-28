@@ -1,0 +1,98 @@
+<ion-content [fullscreen]="true" class="rep">
+  <div class="rep__pad">
+
+    @if (finishing()) {
+      <div class="rep__center">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p class="rep__hint">Cerrando tu visita…</p>
+      </div>
+    } @else {
+
+      <!-- Hero -->
+      <div class="rep__hero">
+        <div class="rep__icon">
+          <span class="msr">menu_book</span>
+        </div>
+        <div class="rep__tag mono">VISITA FINALIZADA</div>
+        <h1 class="display rep__title">Tu memoria<br/>de diseño está lista</h1>
+        <p class="rep__sub">Tus colecciones favoritas y todo lo que despertó tu interés, en un PDF listo para compartir.</p>
+      </div>
+
+      <!-- Stats -->
+      @if (mod.objectives) {
+        <div class="stats">
+          <div class="stat">
+            <span class="stat__v mono">{{ favCount() }}</span>
+            <span class="stat__l">Favoritos</span>
+          </div>
+          @if (level()) {
+            <div class="stat">
+              <span class="stat__v mono">{{ level() }}</span>
+              <span class="stat__l">Nivel</span>
+            </div>
+          }
+          @if (durationMin() !== null) {
+            <div class="stat">
+              <span class="stat__v mono">{{ durationMin() }}'</span>
+              <span class="stat__l">Visita</span>
+            </div>
+          }
+        </div>
+      } @else if (durationMin() !== null) {
+        <div class="stats">
+          <div class="stat">
+            <span class="stat__v mono">{{ durationMin() }}'</span>
+            <span class="stat__l">Duración</span>
+          </div>
+        </div>
+      }
+
+      <!-- Prize -->
+      @if (mod.objectives && allComplete() && reward()) {
+        <div class="rep__prize">
+          <span class="msr rep__prize-ic">redeem</span>
+          <div>
+            <div class="rep__prize-t">¡Recuerda recoger tu premio!</div>
+            <div class="rep__prize-v">{{ reward() }}</div>
+          </div>
+        </div>
+      }
+
+      <!-- Primary CTA -->
+      <ion-button expand="block" class="rep__cta" (click)="downloadPdf()" [disabled]="downloading()">
+        @if (downloading()) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          <ion-icon slot="start" name="cloud-download-outline"></ion-icon>Descargar mi informe
+        }
+      </ion-button>
+
+      <ion-button expand="block" fill="outline" class="rep__share" (click)="share()">
+        <ion-icon slot="start" name="share-social-outline"></ion-icon>Enviar a mi arquitecto
+      </ion-button>
+
+      <!-- AI narrative (collapsible) -->
+      @if (ready() && report()?.narrative) {
+        <button class="rep__narrative-toggle" (click)="narrativeOpen.set(!narrativeOpen())">
+          <ion-icon name="sparkles-outline"></ion-icon>
+          Ver análisis de IA
+          <span class="msr" style="font-size:16px;margin-left:auto;">{{ narrativeOpen() ? 'expand_less' : 'expand_more' }}</span>
+        </button>
+        @if (narrativeOpen()) {
+          <div class="rep__narrative">{{ report()!.narrative }}</div>
+        }
+      } @else if (!ready()) {
+        <div class="rep__pending">
+          <ion-spinner name="dots"></ion-spinner>
+          <span>Generando análisis con IA…</span>
+        </div>
+      }
+
+      <ion-button expand="block" fill="clear" color="medium" style="margin-top:8px;" (click)="home()">
+        Finalizar
+      </ion-button>
+      <p class="rep__hint">Fin de la visita — un toque para descargar.</p>
+    }
+
+  </div>
+</ion-content>

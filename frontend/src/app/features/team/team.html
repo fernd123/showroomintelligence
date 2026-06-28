@@ -1,0 +1,58 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Equipo</h1>
+    <p class="page-head__sub">Solo el administrador da acceso: fija la contraseña y el usuario queda activo.</p>
+  </div>
+  <button class="page-head__add" (click)="inviteOpen.set(true)"><span class="msr">person_add</span>Invitar usuario</button>
+</header>
+
+<div class="card">
+  @for (u of rows(); track u.id) {
+    <div class="member">
+      <div class="member__avatar" [attr.data-role]="u.role">{{ initials(u.fullName) }}</div>
+      <div class="member__info">
+        <span class="member__name">{{ u.fullName }}</span>
+        <span class="member__email">{{ u.email }}</span>
+      </div>
+      <span class="pill" [class.pill--ac]="u.role === 'ADMIN'">{{ u.role }}</span>
+      <span class="pill" [class.pill--ok]="u.active" [class.pill--warn]="!u.active">{{ u.active ? 'Activo' : 'Sin acceso' }}</span>
+      <button class="member__action" (click)="open(u.id)"><span class="msr">key</span>Dar acceso</button>
+
+      @if (editing() === u.id) {
+        <div class="member__creds">
+          <input class="member__input" type="password" placeholder="Contraseña (mín. 8)"
+                 [ngModel]="password()" (ngModelChange)="password.set($event)" />
+          <button class="member__save" (click)="save(u.id)">Guardar</button>
+          <button class="member__cancel" (click)="editing.set(null)">Cancelar</button>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (inviteOpen()) {
+  <app-modal title="Invitar usuario" (dismiss)="inviteOpen.set(false)">
+    <div class="form">
+      <div class="form__field"><label class="form__label">Nombre completo</label>
+        <input class="form__input" [ngModel]="invite().fullName" (ngModelChange)="patchInvite('fullName', $event)" /></div>
+      <div class="form__field"><label class="form__label">Email</label>
+        <input class="form__input" type="email" [ngModel]="invite().email" (ngModelChange)="patchInvite('email', $event)" /></div>
+      <div class="form__row">
+        <div class="form__field"><label class="form__label">Rol</label>
+          <select class="form__select" [ngModel]="invite().role" (ngModelChange)="patchInvite('role', $event)">
+            <option value="ADMIN">ADMIN</option><option value="MANAGER">MANAGER</option><option value="SALES">SALES</option>
+          </select></div>
+        <div class="form__field"><label class="form__label">Sede asignada</label>
+          <select class="form__select" [ngModel]="invite().assignedShowroomId" (ngModelChange)="patchInvite('assignedShowroomId', $event)">
+            <option value="">Todas</option>
+            @for (s of showrooms.all(); track s.id) { <option [value]="s.id">{{ s.name }}</option> }
+          </select></div>
+      </div>
+      <p class="form__hint">Se crea inactivo. Luego pulsa "Dar acceso" para fijar su contraseña.</p>
+      <div class="form__actions">
+        <button class="form__btn form__btn--ghost" (click)="inviteOpen.set(false)">Cancelar</button>
+        <button class="form__btn form__btn--primary" (click)="sendInvite()"><span class="msr">send</span>Invitar</button>
+      </div>
+    </div>
+  </app-modal>
+}

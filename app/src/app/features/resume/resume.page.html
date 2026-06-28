@@ -1,0 +1,25 @@
+<ion-content [fullscreen]="true" class="rsm">
+  <div class="rsm__pad">
+    <button class="rsm__back" (click)="back()"><ion-icon name="arrow-back"></ion-icon></button>
+    <div class="rsm__k mono">Visita asignada</div>
+    <h1 class="display rsm__title">Empieza tu visita</h1>
+    <p class="rsm__sub">Introduce el email con el que el comercial te registró. Cargaremos tu visita y tu perfil.</p>
+
+    <label class="fld">
+      <span class="fld__l">Email</span>
+      <input class="fld__i" type="email" [(ngModel)]="email" (keyup.enter)="start()" placeholder="tu@email.com" />
+    </label>
+
+    @if (error()) {
+      <div class="rsm__err">{{ error() }}</div>
+      <button class="rsm__guest" (click)="guest()">Continuar como invitado</button>
+    }
+  </div>
+
+  <div class="rsm__bar">
+    <ion-button expand="block" class="rsm__cta" [disabled]="busy() || !email" (click)="start()">
+      @if (busy()) { <ion-spinner name="crescent"></ion-spinner> }
+      @else { Empezar mi visita<ion-icon slot="end" name="arrow-forward"></ion-icon> }
+    </ion-button>
+  </div>
+</ion-content>

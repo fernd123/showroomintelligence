@@ -1,0 +1,28 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Ajustes</h1>
+    <p class="page-head__sub">Datos de la empresa y plan</p>
+  </div>
+</header>
+
+@if (company(); as c) {
+  <div class="brand-grid">
+    <section class="card">
+      <h2 class="card__title">Datos de la empresa</h2>
+      <div class="srow"><span>Razón social</span><strong>{{ c.legalName }}</strong></div>
+      <div class="srow"><span>CIF</span><strong>{{ c.taxId || '—' }}</strong></div>
+      <div class="srow"><span>Sector</span><strong>{{ c.sector || '—' }}</strong></div>
+      <div class="srow"><span>Contacto</span><strong>{{ c.contactEmail || '—' }}</strong></div>
+    </section>
+
+    <section class="card plan">
+      <div class="plan__head">
+        <span class="card__title">Plan &amp; licencia</span>
+        <span class="pill" [class.pill--ok]="c.licenseActive">{{ c.licenseActive ? 'Activa' : 'Inactiva' }}</span>
+      </div>
+      <div class="plan__name">Plan {{ c.planLabel }}</div>
+      <div class="plan__price">{{ c.monthlyPriceEur }} € <span>/ mes</span></div>
+      <div class="srow"><span>Renovación</span><strong>{{ c.renewalDate || '—' }}</strong></div>
+    </section>
+  </div>
+}

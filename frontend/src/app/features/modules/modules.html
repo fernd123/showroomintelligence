@@ -1,0 +1,57 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Módulos</h1>
+    <p class="page-head__sub">Activa o desactiva capacidades premium. Al apagarlas, desaparecen del producto.</p>
+  </div>
+</header>
+
+<div class="grid2">
+  @for (m of rows(); track m.module) {
+    <article class="mod" [class.mod--on]="m.active" [class.mod--premium]="isPremium(m)">
+      <div class="mod__head">
+        <div class="mod__title-row">
+          <h2 class="mod__name">{{ m.label }}</h2>
+          @if (isPremium(m)) {
+            <span class="mod__premium-badge">
+              <span class="msr">star</span>PREMIUM
+            </span>
+          }
+        </div>
+        <button class="toggle" [class.toggle--on]="m.active" (click)="toggle(m)"></button>
+      </div>
+      <p class="mod__desc">{{ m.description }}</p>
+      <span class="pill" [class.pill--ok]="m.active" [class.pill--warn]="!m.active">
+        <span class="msr">{{ m.active ? 'check_circle' : 'lock' }}</span>{{ m.active ? 'Activo' : 'Inactivo' }}
+      </span>
+    </article>
+  }
+</div>
+
+<!-- Modal contraseña premium -->
+@if (pendingModule()) {
+  <div class="mod-overlay" (click)="cancelPassword()">
+    <div class="mod-dialog" (click)="$event.stopPropagation()">
+      <div class="mod-dialog__icon"><span class="msr">lock</span></div>
+      <h3 class="mod-dialog__title">Módulo Premium</h3>
+      <p class="mod-dialog__desc">
+        Para activar <strong>{{ pendingModule()!.label }}</strong> introduce la contraseña de activación.
+      </p>
+      <input
+        class="mod-dialog__input"
+        type="password"
+        placeholder="Contraseña"
+        [value]="passwordInput()"
+        (input)="passwordInput.set($any($event.target).value)"
+        (keydown.enter)="confirmPassword()"
+        autofocus
+      />
+      @if (passwordError()) {
+        <p class="mod-dialog__error">{{ passwordError() }}</p>
+      }
+      <div class="mod-dialog__actions">
+        <button class="btn btn--ghost" (click)="cancelPassword()">Cancelar</button>
+        <button class="btn btn--primary" (click)="confirmPassword()">Activar</button>
+      </div>
+    </div>
+  </div>
+}

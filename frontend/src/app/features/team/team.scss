@@ -1,0 +1,23 @@
+.member {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+  &:last-child { border-bottom: none; }
+  &__avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--ac), var(--ac-3)); flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; letter-spacing: 0.02em;
+    &[data-role="ADMIN"] { background: linear-gradient(135deg, #E5484D, #b3363a); }
+    &[data-role="MANAGER"] { background: linear-gradient(135deg, #1F8A5B, #136844); }
+    &[data-role="SALES"] { background: linear-gradient(135deg, var(--ac), var(--ac-3)); }
+  }
+  &__info { flex: 1; min-width: 160px; display: flex; flex-direction: column; }
+  &__name { font-size: 13px; font-weight: 600; }
+  &__email { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-mute); }
+  &__action {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: transparent; border: 1px solid var(--border-strong); color: var(--text);
+    border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 600;
+    .msr { font-size: 16px; color: var(--ac); }
+  }
+  &__creds { flex-basis: 100%; display: flex; gap: 8px; padding: 6px 0 2px; }
+  &__input { flex: 1; max-width: 280px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 9px; padding: 9px 12px; color: var(--text); font-size: 13px; outline: none; &:focus { border-color: var(--ac); } }
+  &__save { background: var(--ac); color: var(--ac-on); border: none; border-radius: 9px; padding: 9px 16px; font-weight: 700; font-size: 12.5px; }
+  &__cancel { background: transparent; color: var(--text-dim); border: none; font-size: 12.5px; }
+}

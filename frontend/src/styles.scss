@@ -1,0 +1,63 @@
+/* Estilos globales — tema oscuro cobalto + tema claro. Los componentes usan SCSS propio con BEM.
+   Solo viven aquí los resets y tokens que no pueden ser locales. */
+:root,
+[data-theme='dark'] {
+  --ac: #3B6CFF;
+  --ac-2: #5B85FF;
+  --ac-3: #2647E0;
+  --ac-on: #EAF1FF;
+  --bg: #0F0F11;
+  --bg-2: #0C0C0E;
+  --surface: #18181C;
+  --border: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.12);
+  --text: #FFFFFF;
+  --text-dim: #94A3B8;
+  --text-mute: #64748B;
+  --radius: 14px;
+}
+
+[data-theme='light'] {
+  --ac: #2A53E0;
+  --ac-2: #3B6CFF;
+  --ac-3: #1E3FAE;
+  --ac-on: #FFFFFF;
+  --bg: #F6F7F9;
+  --bg-2: #FFFFFF;
+  --surface: #FFFFFF;
+  --border: #E6E8EC;
+  --border-strong: #D3D8E0;
+  --text: #1A1D24;
+  --text-dim: #5B6472;
+  --text-mute: #9AA2AF;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+
+.msr {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  vertical-align: middle;
+  user-select: none;
+}

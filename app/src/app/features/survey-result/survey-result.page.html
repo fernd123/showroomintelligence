@@ -1,0 +1,25 @@
+<ion-content [fullscreen]="true" class="sr">
+  <div class="sr__pad">
+    <div class="sr__badge"><ion-icon name="sparkles-outline"></ion-icon></div>
+    <div class="sr__k mono">Tu perfil de personalidad</div>
+    <h1 class="display sr__title">Esto es lo que nos dice tu estilo</h1>
+    @if (dominant()) {
+      <p class="sr__sub">Tu eje dominante es <strong>{{ dominant() }}</strong>. Lo usaremos para recomendarte piezas afines.</p>
+    }
+
+    <div class="sr__card">
+      @for (b of bars(); track b.style) {
+        <div class="vbar">
+          <div class="vbar__head"><span class="vbar__name">{{ b.style }}</span><span class="vbar__val mono">{{ b.value }}</span></div>
+          <div class="vbar__track"><div class="vbar__fill" [style.width.%]="b.pct"></div></div>
+        </div>
+      } @empty { <p class="sr__empty">No se ha podido calcular tu vector. Puedes explorar igualmente.</p> }
+    </div>
+  </div>
+
+  <div class="sr__bar">
+    <ion-button expand="block" class="sr__cta" (click)="explore()">
+      Explorar el showroom<ion-icon slot="end" name="arrow-forward"></ion-icon>
+    </ion-button>
+  </div>
+</ion-content>

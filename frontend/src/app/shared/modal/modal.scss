@@ -1,0 +1,16 @@
+:host {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.modal {
+  &__backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(2px); }
+  &__panel {
+    position: relative; width: 100%; max-width: 460px; max-height: 90vh; overflow: auto;
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  }
+  &__head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+  &__title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 17px; margin: 0; }
+  &__close { background: transparent; border: none; color: var(--text-mute); display: flex; padding: 4px; border-radius: 8px; .msr { font-size: 20px; } &:hover { color: var(--text); background: rgba(127,127,127,0.12); } }
+  &__body { padding: 20px; }
+}

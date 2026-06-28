@@ -1,0 +1,9 @@
+.cf { position: fixed; inset: 0; z-index: 110; pointer-events: none; overflow: hidden; }
+.cf__p {
+  position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px;
+  animation: fall 2s cubic-bezier(0.3, 0.6, 0.5, 1) forwards;
+}
+@keyframes fall {
+  0% { top: -12px; opacity: 1; }
+  100% { top: 105vh; opacity: 0.9; transform: rotate(540deg) translateX(40px); }
+}

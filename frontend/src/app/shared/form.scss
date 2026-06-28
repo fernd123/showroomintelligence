@@ -1,0 +1,30 @@
+/* Estilos compartidos de formularios dentro de modales. */
+.form {
+  display: flex; flex-direction: column; gap: 14px;
+  &__field { display: flex; flex-direction: column; gap: 6px; }
+  &__label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-mute); }
+  &__input, &__select, &__textarea {
+    background: var(--bg); border: 1px solid var(--border-strong); border-radius: 10px;
+    padding: 11px 13px; color: var(--text); font-size: 13px; font-family: inherit; outline: none;
+    &:focus { border-color: var(--ac); }
+  }
+  &__textarea { resize: vertical; min-height: 70px; }
+  &__row { display: flex; gap: 12px; > * { flex: 1; } }
+  &__actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+  &__btn {
+    display: inline-flex; align-items: center; gap: 7px; border-radius: 10px; padding: 11px 18px;
+    font-weight: 700; font-size: 13px; border: 1px solid transparent;
+    &--primary { background: var(--ac); color: var(--ac-on); }
+    &--ghost { background: transparent; color: var(--text-dim); border-color: var(--border-strong); }
+    &--danger { background: rgba(229, 72, 77, 0.14); color: #f87171; border-color: rgba(229, 72, 77, 0.3); }
+  }
+  &__hint { font-size: 11.5px; color: var(--text-mute); }
+}
+.row-actions { display: flex; gap: 6px; }
+.icon-btn {
+  background: transparent; border: 1px solid var(--border-strong); border-radius: 8px;
+  color: var(--text-dim); padding: 6px; display: flex; cursor: pointer;
+  .msr { font-size: 16px; }
+  &:hover { color: var(--text); }
+  &--danger:hover { color: #f87171; border-color: rgba(229,72,77,0.4); }
+}
